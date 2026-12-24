@@ -185,8 +185,7 @@ class MasterSession:
             for wf in as_completed(warm_futs):
                 ci, sid, arr = wf.result()
                 results[ci][sid] = arr
-                for r_ci in range(1, n_cands):
-                    rest_futs.append(pool.submit(_task, r_ci, sid))
+                rest_futs.extend(pool.submit(_task, r_ci, sid) for r_ci in range(1, n_cands))
             for fut in rest_futs:
                 ci, sid, arr = fut.result()
                 results[ci][sid] = arr

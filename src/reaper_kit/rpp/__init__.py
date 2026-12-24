@@ -48,9 +48,10 @@ from .decoders_jsfx import (
     parse_jsfx_slider_defs,
 )
 from .indexer import RppIndex, read_envelope_points
-from .inspect_fx_stereo import analyze_album_matrix, analyze_stereo, inspect_fx
+from .inspect_fx import inspect_fx
 from .inspect_midi_meter import analyze_meter, analyze_midi_cc, analyze_midi_drums
 from .inspect_mix import analyze_eq_stack, analyze_gain_staging, resolve_track, trace_signal_path
+from .inspect_stereo import analyze_album_matrix, analyze_stereo
 from .inspect_timeline import analyze_arrangement, analyze_automation, analyze_stretch
 from .linter import (
     audit_recipe_artist_fx_touches,

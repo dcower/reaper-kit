@@ -1,4 +1,4 @@
-"""Standalone, zero-PyTorch Python SDK for inspecting, patching, splicing, and rendering REAPER projects."""
+"""Standalone Python library and CLI for inspecting, patching, splicing, and rendering REAPER projects."""
 
 from __future__ import annotations
 

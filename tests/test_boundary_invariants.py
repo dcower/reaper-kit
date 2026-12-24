@@ -209,10 +209,12 @@ def test_zero_privacy_and_hardcode_leaks() -> None:
         text = path.read_text(encoding="utf-8")
         low = text.lower()
         rel = path.relative_to(REPO_ROOT)
-        for m in _HOME_RE.finditer(text):
-            violations.append(f"{rel}: home path literal {m.group(0)!r}")
-        for m in _LAN_IP_RE.finditer(text):
-            violations.append(f"{rel}: LAN IP literal {m.group(0)!r}")
+        violations.extend(
+            f"{rel}: home path literal {m.group(0)!r}" for m in _HOME_RE.finditer(text)
+        )
+        violations.extend(
+            f"{rel}: LAN IP literal {m.group(0)!r}" for m in _LAN_IP_RE.finditer(text)
+        )
         if _SONG_TRACK_SET_RE.search(text):
             violations.append(f"{rel}: hardcoded song track-id set")
         for label, needle in _FORBIDDEN_LITERALS:

@@ -11,7 +11,14 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from reaper_kit.render import Graph, Renderer
+from reaper_kit.render import (
+    Graph,
+    Renderer,
+    high_shelf_sos,
+    low_shelf_sos,
+    peaking_sos,
+    reaeq_band_sos,
+)
 from reaper_kit.render.cache import RenderCache, normalize_sections
 from reaper_kit.render.dsp_nodes import (
     _fader_to_amp,
@@ -107,6 +114,10 @@ def test_graph_load_clone_and_mutations(tmp_path: Path) -> None:
 
 
 def test_dsp_nodes_eq_comp_and_envelopes() -> None:
+    assert peaking_sos is _peaking_sos
+    assert low_shelf_sos is _low_shelf_sos
+    assert high_shelf_sos is _high_shelf_sos
+    assert reaeq_band_sos is _reaeq_band_sos
     assert _peaking_sos(1000.0, 3.0, 1.0, SR).shape == (1, 6)
     assert _low_shelf_sos(120.0, 2.0, 0.707, SR).shape == (1, 6)
     assert _high_shelf_sos(3000.0, -2.0, 0.707, SR).shape == (1, 6)

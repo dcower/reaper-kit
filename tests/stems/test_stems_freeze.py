@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import math
+import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -14,10 +16,6 @@ from reaper_kit.config import JsfxSearchPath, PluginRegistry
 from reaper_kit.rpp.blocks import build_jsfx_block
 from reaper_kit.rpp.indexer import RppIndex
 from reaper_kit.rpp.patcher import RppPatcher
-
-# Guard module import: reaper_kit.stems.__init__ eagerly imports .meter (pyloudnorm).
-pytest.importorskip("pyloudnorm")
-
 from reaper_kit.stems.fingerprint import (
     HygieneMismatchError,
     check_freeze_status,
@@ -381,3 +379,24 @@ def test_stem_meter_metrics_and_loader(tmp_path: Path) -> None:
 
     with pytest.raises(FileNotFoundError):
         load_section_stems(tmp_path / "no_such_dir")
+
+
+def test_stems_imports_without_pyloudnorm() -> None:
+    code = (
+        "import sys\n"
+        "class _BlockPyln:\n"
+        "    def find_spec(self, fullname, path=None, target=None):\n"
+        "        if fullname.split('.')[0] == 'pyloudnorm':\n"
+        "            raise ModuleNotFoundError('Blocked pyloudnorm')\n"
+        "        return None\n"
+        "sys.meta_path.insert(0, _BlockPyln())\n"
+        "import reaper_kit.stems\n"
+        "from reaper_kit.stems import AutoDagPartitionStrategy, check_freeze_status\n"
+        "from reaper_kit.stems.fingerprint import compute_stem_fingerprints\n"
+        "from reaper_kit.stems.freeze_plan import FreezePlan\n"
+        "assert 'pyloudnorm' not in sys.modules\n"
+        "print('NO_PYLN_OK')\n"
+    )
+    res = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)
+    assert res.returncode == 0, f"STDOUT={res.stdout}\nSTDERR={res.stderr}"
+    assert "NO_PYLN_OK" in res.stdout

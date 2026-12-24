@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import importlib
+from typing import Any
+
 from .fingerprint import (
     REASON_LABELS,
     HygieneMismatchError,
@@ -39,13 +42,29 @@ from .freeze_rpp import (
     strip_fx_matching,
     strip_fx_slots_from_block,
 )
-from .meter import (
-    DEFAULT_SR,
-    compute_kick_pump_db,
-    compute_mix_metrics,
-    load_section_stems,
-    meter_section,
+
+_METER_EXPORTS = frozenset(
+    {
+        "DEFAULT_SR",
+        "compute_kick_pump_db",
+        "compute_mix_metrics",
+        "load_section_stems",
+        "meter_section",
+    }
 )
+
+
+def __getattr__(name: str) -> Any:
+    """Lazily import `reaper_kit.stems.meter` symbols (requires optional `pyloudnorm`)."""
+    if name in _METER_EXPORTS:
+        meter = importlib.import_module(f"{__name__}.meter")
+        return getattr(meter, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def __dir__() -> list[str]:
+    return sorted(set(globals()) | _METER_EXPORTS)
+
 
 __all__ = [
     "DEFAULT_SR",

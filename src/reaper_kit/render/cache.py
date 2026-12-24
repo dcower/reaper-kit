@@ -82,9 +82,8 @@ class RenderCache:
         self._pinned_spans: dict[str, list[tuple[int, int, np.ndarray | None]]] = {}
         self._pinned_stats: dict[str, tuple[int, int] | None] = {}
         self._pinned_bytes = 0
-        self._stats: dict[str, int] = {
-            k: 0
-            for k in (
+        self._stats: dict[str, int] = dict.fromkeys(
+            (
                 "ram_hits",
                 "ram_misses",
                 "fxp_ram_hits",
@@ -97,8 +96,9 @@ class RenderCache:
                 "pinned_stem_hits",
                 "pinned_stem_misses",
                 "io_errors",
-            )
-        }
+            ),
+            0,
+        )
         if base_dir is not None and self.disk_dir is not None and not self.disk_dir.exists():
             self._cleanup_legacy_v1_fxp(base_dir)
 
@@ -198,13 +198,15 @@ class RenderCache:
                     (r, fut.result())
                     for r, fut in [(r, pool.submit(self.load_stem_disk, *r)) for r in reqs]
                 ]
-        new_stats: dict[str, tuple[int, int] | None] = {}
-        for p in stem_paths:
+
+        def _safe_stat(path: str) -> tuple[int, int] | None:
             try:
-                st = os.stat(p)
-                new_stats[p] = (int(st.st_mtime_ns), int(st.st_size))
+                st = os.stat(path)
+                return (int(st.st_mtime_ns), int(st.st_size))
             except OSError:
-                new_stats[p] = None
+                return None
+
+        new_stats: dict[str, tuple[int, int] | None] = {p: _safe_stat(p) for p in stem_paths}
         with self._pinned_lock:
             new_exact = dict(self._pinned_exact)
             new_spans = {k: list(v) for k, v in self._pinned_spans.items()}

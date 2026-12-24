@@ -8,7 +8,7 @@ from typing import Any
 
 from ..config import ChunkCodecRegistry, PluginRegistry, ProtectionPolicy
 from .indexer import RppIndex
-from .inspect_fx_stereo import analyze_album_matrix
+from .inspect_stereo import analyze_album_matrix
 from .patcher import BlastRadiusError, RppPatcher
 from .recipe_ops import _apply_single_op, resolve_fx_on_track
 from .recipe_schema import (

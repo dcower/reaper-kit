@@ -281,11 +281,18 @@ def test_build_and_patch_reaeq_and_reacomp(tmp_path: Path) -> None:
     vst_s = next(i for i, ln in enumerate(eq_lines) if ln.lstrip().startswith(b"<VST "))
     vst_e = next(i for i in range(vst_s + 1, len(eq_lines)) if eq_lines[i].strip() == b">") + 1
     vst_lines = eq_lines[vst_s:vst_e]
+    orig_blocks = extract_b64_subblock_spans(vst_lines)
+    assert len(orig_blocks) == 3
     s_li, e_li, repl, info = patch_reaeq_band_bytes(
         vst_lines, 2, freq_hz=2500.0, gain_db=-2.5, bw_oct=0.6, enabled=False, band_type="hs"
     )
     assert info["freq_hz"] == 2500.0 and info["gain_db"] == -2.5 and info["enabled"] is False
     patched_eq = b"".join(vst_lines[:s_li]) + repl + b"".join(vst_lines[e_li:])
+    patched_blocks = extract_b64_subblock_spans(patched_eq.splitlines(keepends=True))
+    assert len(patched_blocks) == len(orig_blocks) == 3
+    assert [len(b[2]) for b in patched_blocks] == [len(b[2]) for b in orig_blocks]
+    assert patched_blocks[0][2] == orig_blocks[0][2]
+    assert patched_blocks[2][2] == orig_blocks[2][2]
     rpp_p = tmp_path / "eq_patched.rpp"
     rpp_p.write_bytes(patched_eq)
     pb = decode_reaeq_chunk(rpp_p, 0, len(patched_eq))

@@ -116,9 +116,11 @@ def _compute_active_closure(
         p = int(t["parent_idx"] or 0)
         if p > 0 and p not in seen:
             queue.append(p)
-        for dst in sends_by_src.get(ti, ()):
-            if dst in tmap and not tmap[dst]["effective_muted"] and dst not in seen:
-                queue.append(dst)
+        queue.extend(
+            dst
+            for dst in sends_by_src.get(ti, ())
+            if dst in tmap and not tmap[dst]["effective_muted"] and dst not in seen
+        )
     return active, items_by_track
 
 

@@ -331,6 +331,7 @@ def _cmd_render(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
+    """Construct the top-level `reaper-kit` argparse CLI parser."""
     ap = argparse.ArgumentParser(prog="reaper-kit", description="Standalone REAPER .rpp SDK CLI")
     ap.add_argument("--json", action="store_true", help="Emit JSON output")
     ap.add_argument("--rebuild", action="store_true", help="Force rebuild SQLite index cache")
@@ -462,6 +463,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    """Parse CLI arguments and dispatch the requested `reaper-kit` subcommand."""
     args = build_parser().parse_args(argv)
     dispatch = {
         "inspect": _cmd_inspect,

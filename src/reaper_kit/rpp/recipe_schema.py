@@ -33,6 +33,8 @@ SUPPORTED_RECIPE_OPS: frozenset[str] = frozenset(
 
 @dataclass(frozen=True)
 class RecipeOp:
+    """Base typed representation of a single declarative patch-recipe operation."""
+
     op: str
     track: int | str = 0
     raw: dict[str, Any] = field(default_factory=dict)
@@ -40,6 +42,8 @@ class RecipeOp:
 
 @dataclass(frozen=True)
 class InsertJsfxOp(RecipeOp):
+    """Patch operation inserting a JSFX plugin block onto a track or master bus."""
+
     js_path: str = ""
     sliders: tuple[float | int | str, ...] = ()
     custom_name: str = ""
@@ -48,6 +52,8 @@ class InsertJsfxOp(RecipeOp):
 
 @dataclass(frozen=True)
 class InsertReaEqOp(RecipeOp):
+    """Patch operation inserting a native Cockos ReaEQ block onto a track or master bus."""
+
     bands: tuple[dict[str, Any], ...] = ()
     custom_name: str = "Alchemist EQ"
     wet_range: tuple[float, float] | None = None
@@ -55,6 +61,8 @@ class InsertReaEqOp(RecipeOp):
 
 @dataclass(frozen=True)
 class SetJsfxSlidersOp(RecipeOp):
+    """Compact patch operation setting multiple 1-indexed sliders on a JSFX instance."""
+
     fx: int | str = ""
     sliders: dict[int, Any] = field(default_factory=dict)
     nth: int = 0
@@ -62,12 +70,16 @@ class SetJsfxSlidersOp(RecipeOp):
 
 @dataclass(frozen=True)
 class SetTrackVolOp(RecipeOp):
+    """Patch operation updating a track or master fader volume (dB) and optional pan."""
+
     vol_db: float | None = None
     pan: float | None = None
 
 
 @dataclass(frozen=True)
 class EditSendOp(RecipeOp):
+    """Patch operation editing level, mute state, or tap mode of an AUXRECV send."""
+
     src_track: int | str = 0
     vol_db: float | None = None
     muted: bool | None = None
@@ -76,6 +88,8 @@ class EditSendOp(RecipeOp):
 
 @dataclass(frozen=True)
 class EditEnvelopeRegionOp(RecipeOp):
+    """Patch operation transforming an automation envelope inside a song or time window."""
+
     env_type: str = "VOLENV2"
     mode: str = "scale_db"
     value: float = 0.0
@@ -84,6 +98,8 @@ class EditEnvelopeRegionOp(RecipeOp):
 
 @dataclass(frozen=True)
 class PatchRecipe:
+    """Validated top-level patch recipe containing typed ops and optional render/media config."""
+
     ops: tuple[RecipeOp, ...]
     song: str | None = None
     render: dict[str, Any] | None = None
@@ -220,6 +236,7 @@ def expand_recipe_ops(ops: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
 
 
 def build_reaper_cli_hint(clone_path: Path) -> str:
+    """Format the REAPER headless `-renderproject` CLI command for `clone_path`."""
     return f'REAPER -newinst -nosplash -ignoreerrors -renderproject "{clone_path}"'
 
 

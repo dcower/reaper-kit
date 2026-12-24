@@ -191,16 +191,16 @@ def compute_stem_fingerprints(
                             "ascii"
                         )
                     )
-                for s in sorted(
-                    sends_by_dst.get(ti, []),
-                    key=lambda x: (x["src_idx"], x["src_chan"], x["dst_chan"]),
-                ):
-                    routing_chunks.append(
-                        f"SND:{s['src_idx']}->{s['dst_idx']}:m={s['mode']}:v={s['vol_lin']:.8g}:"
-                        f"p={s['pan']:.6g}:mu={s['muted']}:ch={s['src_chan']}->{s['dst_chan']}\n".encode(
-                            "ascii"
-                        )
+                routing_chunks.extend(
+                    f"SND:{s['src_idx']}->{s['dst_idx']}:m={s['mode']}:v={s['vol_lin']:.8g}:"
+                    f"p={s['pan']:.6g}:mu={s['muted']}:ch={s['src_chan']}->{s['dst_chan']}\n".encode(
+                        "ascii"
                     )
+                    for s in sorted(
+                        sends_by_dst.get(ti, []),
+                        key=lambda x: (x["src_idx"], x["src_chan"], x["dst_chan"]),
+                    )
+                )
             for f in sorted(fx_by_track.get(ti, []), key=lambda x: x["slot_idx"]):
                 fx_chunks.append(
                     f"FX:{ti}#{f['slot_idx']}:byp={f['bypassed']}:off={f['offline']}:wet={f['wet']:.6g}\n".encode(

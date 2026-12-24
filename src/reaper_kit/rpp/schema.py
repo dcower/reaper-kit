@@ -177,6 +177,8 @@ CREATE INDEX IF NOT EXISTS idx_pmod_track ON param_mods(track_idx, fx_id);
 
 
 class RegionRow(TypedDict):
+    """Typed dictionary schema for a row from the `regions` SQLite table."""
+
     id: int
     region_num: int
     name: str
@@ -188,6 +190,8 @@ class RegionRow(TypedDict):
 
 
 class MarkerRow(TypedDict):
+    """Typed dictionary schema for a row from the `markers` SQLite table."""
+
     id: int
     marker_num: int
     pos_s: float
@@ -196,6 +200,8 @@ class MarkerRow(TypedDict):
 
 
 class TempoPointRow(TypedDict):
+    """Typed dictionary schema for a row from the `tempo_pts` SQLite table."""
+
     id: int
     pos_s: float
     bpm: float
@@ -208,6 +214,8 @@ class TempoPointRow(TypedDict):
 
 
 class TrackRow(TypedDict):
+    """Typed dictionary schema for a row from the `tracks` SQLite table."""
+
     idx: int
     guid: str
     name: str
@@ -233,6 +241,8 @@ class TrackRow(TypedDict):
 
 
 class SendRow(TypedDict):
+    """Typed dictionary schema for a row from the `sends` SQLite table."""
+
     id: int
     src_idx: int
     dst_idx: int
@@ -248,6 +258,8 @@ class SendRow(TypedDict):
 
 
 class FxRow(TypedDict):
+    """Typed dictionary schema for a row from the `fx` SQLite table."""
+
     id: int
     track_idx: int
     slot_idx: int
@@ -270,6 +282,8 @@ class FxRow(TypedDict):
 
 
 class ItemRow(TypedDict):
+    """Typed dictionary schema for a row from the `items` SQLite table."""
+
     id: int
     track_idx: int
     pos_s: float
@@ -297,6 +311,8 @@ class ItemRow(TypedDict):
 
 
 class EnvelopeRow(TypedDict):
+    """Typed dictionary schema for a row from the `envelopes` SQLite table."""
+
     id: int
     track_idx: int
     fx_id: int | None
@@ -314,6 +330,8 @@ class EnvelopeRow(TypedDict):
 
 
 class ParamModRow(TypedDict):
+    """Typed dictionary schema for a row from the `param_mods` SQLite table."""
+
     id: int
     track_idx: int
     fx_id: int | None
@@ -381,6 +399,16 @@ def init_schema(conn: sqlite3.Connection) -> None:
     cur.execute("PRAGMA journal_mode = MEMORY;")
 
 
+def _try_unlink_stale(entry: Path, cutoff: float) -> bool:
+    try:
+        if entry.is_file() and entry.stat().st_mtime < cutoff:
+            entry.unlink()
+            return True
+    except OSError:
+        return False
+    return False
+
+
 def clear_stale_cache(
     cache_dir: str | Path | None = None,
     max_age_days: float = 30.0,
@@ -390,15 +418,7 @@ def clear_stale_cache(
     if not target_dir.is_dir():
         return 0
     cutoff = time.time() - max(0.0, float(max_age_days)) * 86400.0
-    removed = 0
-    for entry in target_dir.glob("*.sqlite"):
-        try:
-            if entry.is_file() and entry.stat().st_mtime < cutoff:
-                entry.unlink()
-                removed += 1
-        except OSError:
-            continue
-    return removed
+    return sum(1 for entry in target_dir.glob("*.sqlite") if _try_unlink_stale(entry, cutoff))
 
 
 INSERT_SQL: dict[str, str] = {

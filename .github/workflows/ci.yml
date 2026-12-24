@@ -5,23 +5,36 @@ on:
     branches: [main]
   pull_request:
 
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
 jobs:
-  test:
+  test-linux:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
-        python-version: ["3.11"]
-    runs-on: ${{ matrix.os }}
+        python-version: ["3.10", "3.11", "3.12"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v4
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install package and optional extras
+          enable-cache: true
+      - name: Repo hygiene check
+        run: |
+          bad=$(git ls-files | grep -E '\.(rpp|wav|flac|aiff?|dylib|so|dll)$|(^|/)\.DS_Store$|(^|/)\.venv/' || true)
+          if [ -n "$bad" ]; then
+            echo "Forbidden tracked files:"
+            echo "$bad"
+            exit 1
+          fi
+      - name: Install package and optional extras (without pyloudnorm first)
         run: |
           uv venv
-          uv pip install -e ".[render,stems,dev]"
+          uv pip install -e ".[render,dev]"
       - name: Check CLI entrypoint
         run: .venv/bin/reaper-kit --help
       - name: Lint and format check (ruff)
@@ -31,9 +44,33 @@ jobs:
       - name: Verify pure-stdlib core import
         run: |
           .venv/bin/python -c "import sys; B={'numpy','scipy','soundfile','pyloudnorm','numba','torch','torchaudio','demucs','transformers'}; sys.meta_path.insert(0, type('B',(),{'find_spec':lambda s,n,p=None,t=None: (_ for _ in ()).throw(ModuleNotFoundError(n)) if n.split('.')[0] in B else None})()); import reaper_kit, reaper_kit.config, reaper_kit.rpp; print('pure-stdlib OK')"
-      - name: Run quickstart example
-        run: .venv/bin/python examples/quickstart.py
-      - name: Run boundary invariants and unit tests
+      - name: Run quickstart and tests without pyloudnorm
         run: |
+          .venv/bin/python examples/quickstart.py
+          .venv/bin/python tests/test_boundary_invariants.py
+          .venv/bin/pytest -q tests/
+      - name: Install stems extra and re-run full test suite
+        run: |
+          uv pip install -e ".[stems]"
+          .venv/bin/pytest -q tests/
+
+  test-macos:
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+        with:
+          python-version: "3.11"
+          enable-cache: true
+      - name: Install package and optional extras
+        run: |
+          uv venv
+          uv pip install -e ".[render,stems,dev]"
+      - name: Run quickstart, boundary invariants, and unit tests
+        run: |
+          .venv/bin/reaper-kit --help
+          .venv/bin/python examples/quickstart.py
           .venv/bin/python tests/test_boundary_invariants.py
           .venv/bin/pytest -q tests/

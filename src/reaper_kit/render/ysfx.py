@@ -117,6 +117,27 @@ def _get_lib(lib_path: str | Path | None = None) -> ctypes.CDLL:
         return lib
 
 
+def _root_if_contains(rp: Path, root: Path) -> Path | None:
+    try:
+        rr = root.resolve()
+        rp.relative_to(rr)
+        return rr
+    except (OSError, ValueError):
+        return None
+
+
+def _find_containing_root(rp: Path, search_path: JsfxSearchPath) -> Path | None:
+    """Return the first resolved root in `search_path` containing `rp`, or `None`."""
+    return next(
+        (
+            rr
+            for _prefix, root in search_path.iter_dirs()
+            if (rr := _root_if_contains(rp, root)) is not None
+        ),
+        None,
+    )
+
+
 def _resolve_jsfx_and_root(
     jsfx_path: str | Path,
     search_path: JsfxSearchPath | str | Path | None = None,
@@ -125,13 +146,9 @@ def _resolve_jsfx_and_root(
     if p.is_file():
         rp = p.resolve()
         if isinstance(search_path, JsfxSearchPath):
-            for _prefix, root in search_path.iter_dirs():
-                try:
-                    rr = root.resolve()
-                    rp.relative_to(rr)
-                    return rp, rr
-                except (OSError, ValueError):
-                    continue
+            rr = _find_containing_root(rp, search_path)
+            if rr is not None:
+                return rp, rr
         elif isinstance(search_path, (str, Path)):
             return rp, Path(search_path).expanduser().resolve()
         return rp, rp.parent
@@ -144,14 +161,8 @@ def _resolve_jsfx_and_root(
         sp = JsfxSearchPath.default()
 
     rp = sp.resolve(str(jsfx_path)).resolve()
-    for _prefix, root in sp.iter_dirs():
-        try:
-            rr = root.resolve()
-            rp.relative_to(rr)
-            return rp, rr
-        except (OSError, ValueError):
-            continue
-    return rp, rp.parent
+    rr = _find_containing_root(rp, sp)
+    return rp, (rr if rr is not None else rp.parent)
 
 
 class JSFXProcessor:

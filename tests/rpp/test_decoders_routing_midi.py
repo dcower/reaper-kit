@@ -60,15 +60,14 @@ from reaper_kit.rpp.routing import (
 )
 
 from ..fixtures import build_synthetic_project
-from ..fixtures_encode import encode_reacomp_vst_lines
+from ..fixtures_encode import encode_reacomp_vst_lines, encode_reaeq_vst_lines
 
 
 def _write_b64_vst(path: Path, blocks: list[bytes]) -> int:
     lines = ['<VST "VST: Synthetic" synth.vst 0 "" 1234 ""']
     for b in blocks:
         enc = base64.b64encode(b).decode("ascii")
-        for i in range(0, len(enc), 128):
-            lines.append("  " + enc[i : i + 128])
+        lines.extend("  " + enc[i : i + 128] for i in range(0, len(enc), 128))
     lines.append(">")
     raw = ("\n".join(lines) + "\n").encode("utf-8")
     path.write_bytes(raw)
@@ -135,13 +134,47 @@ def test_jsfx_decoder_and_deep_dispatch(tmp_path: Path) -> None:
     )
     assert js_res["decoder"] == "JSFX" and js_res["params"]["Adjustment (dB)"] == -2.5
 
-    # CockosChunkCodec.matches identifies Cockos plugins.
-    # Note: CockosChunkCodec.decode currently passes {"name": ""} to decode_cockos_plugin,
-    # which returns {} because decode_cockos_plugin dispatches on fx["name"].
+    # CockosChunkCodec.matches identifies Cockos plugins and decode reads the VST header line.
     cc = CockosChunkCodec()
     assert cc.matches({"name": "VST: ReaEQ (Cockos)"}) is True
     assert cc.matches({"name": "JS: utility/volume"}) is False
     assert cc.is_noop(rpp, {"name": "VST: ReaEQ (Cockos)"}) is False
+
+    rc_chunk = (
+        "\n".join(encode_reacomp_vst_lines(thresh_db=-14.0, ratio=4.0, indent="")) + "\n"
+    ).encode("utf-8")
+    rc_rpp = tmp_path / "cc_reacomp.rpp"
+    rc_rpp.write_bytes(rc_chunk)
+    rc_dec = cc.decode(rc_rpp, 0, len(rc_chunk))
+    assert rc_dec["decoder"] == "ReaComp"
+    assert math.isclose(rc_dec["thresh_db"], -14.0, abs_tol=0.1)
+    assert math.isclose(rc_dec["ratio"], 4.0, abs_tol=0.05)
+
+    eq_chunk = (
+        "\n".join(
+            encode_reaeq_vst_lines(
+                [
+                    {
+                        "type": "bell",
+                        "freq_hz": 1200.0,
+                        "gain_db": 4.5,
+                        "bw_oct": 1.0,
+                        "enabled": True,
+                    }
+                ],
+                indent="",
+            )
+        )
+        + "\n"
+    ).encode("utf-8")
+    eq_rpp = tmp_path / "cc_reaeq.rpp"
+    eq_rpp.write_bytes(eq_chunk)
+    eq_dec = cc.decode(eq_rpp, 0, len(eq_chunk))
+    assert eq_dec["decoder"] == "ReaEQ"
+    assert eq_dec["total_bands"] == 1
+    assert math.isclose(eq_dec["active_bands"][0]["freq_hz"], 1200.0, abs_tol=0.1)
+    assert math.isclose(eq_dec["active_bands"][0]["gain_db"], 4.5, abs_tol=0.1)
+    assert cc.decode(rc_rpp, 10, 10) == {}
 
 
 def test_cockos_norm_helpers_and_bode_response() -> None:

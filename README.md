@@ -1,6 +1,6 @@
 # `reaper-kit`
 
-Standalone, zero-PyTorch Python SDK for inspecting, linting, patching, splicing, freezing, and headlessly rendering REAPER (`.rpp`) projects.
+Standalone Python library and CLI for inspecting, linting, patching, splicing, freezing, and headlessly rendering REAPER (`.rpp`) projects.
 
 Part of the open-source audio tooling ecosystem alongside [`dcower/mix-alchemist`](https://github.com/dcower/mix-alchemist) and [`dcower/dsp-graph`](https://github.com/dcower/dsp-graph).
 
@@ -9,7 +9,7 @@ Part of the open-source audio tooling ecosystem alongside [`dcower/mix-alchemist
 - **Pure-stdlib `.rpp` core (`reaper_kit.rpp`)**: Streaming SQLite byte-offset indexing for large projects, lossless non-destructive patching, timeline/MIDI splicing, policy-driven recipe linting, Cockos/JSFX decoders, and bloat audits with **zero third-party dependencies**.
 - **Headless stem-graph renderer (`reaper_kit.render`)**: ReaEQ SOS cascade, ReaComp (optional `numba` JIT with pure-NumPy fallback), REAPER envelopes, `ysfx` JSFX host, section-major parallel `Renderer`, and `MasterSession`.
 - **Pre-bus stem freezing (`reaper_kit.stems`)**: Song-agnostic DAG min-cut freeze planner (`AutoDagPartitionStrategy`), content-addressed SHA-256 staleness tracking, and multi-bus loudness/width/punch metering.
-- **Zero PyTorch, zero GPL dependencies**: Core SDK uses MIT-licensed Python code and optional Apache-2.0 `jpcima/ysfx` native bridge source.
+- **Permissive licensing**: Core library uses MIT-licensed Python code and optional Apache-2.0 `jpcima/ysfx` native bridge source.
 
 ## Installation
 

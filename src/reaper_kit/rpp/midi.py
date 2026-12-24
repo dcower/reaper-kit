@@ -401,8 +401,9 @@ def slice_midi_source_lines(
             out_events.append((0, 1, [0xB0 | ch, cc, val]))
     for ch, (lo, hi_b) in sorted(pre_pb.items()):
         out_events.append((0, 1, [0xE0 | ch, lo, hi_b]))
-    for ch in sorted(sustain_held_channels):
-        out_events.append((out_total_ticks, 0, [0xB0 | ch, 64, 0]))
+    out_events.extend(
+        (out_total_ticks, 0, [0xB0 | ch, 64, 0]) for ch in sorted(sustain_held_channels)
+    )
 
     out_events.sort(key=lambda x: (x[0], x[1]))
 

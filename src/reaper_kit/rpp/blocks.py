@@ -248,8 +248,7 @@ def build_reaeq_block(
         f"{indent}BYPASS {byp} 0 0",
         f'{indent}<VST "VST: ReaEQ (Cockos)" reaeq.vst.dylib 0 "{custom_name}" 1919247729<56535472656571726561657100000000> ""',
     ]
-    for w in wrapped:
-        lines.append(f"{indent}  {w}")
+    lines.extend(f"{indent}  {w}" for w in wrapped)
     lines.append(f"{indent}>")
     if wet_range is not None:
         lines.append(f"{indent}WET 0 0")
@@ -373,7 +372,6 @@ def patch_reaeq_band_bytes(
     blocks = extract_b64_subblock_spans(lines)
     if not blocks:
         raise ValueError("No base64 payload in ReaEQ chunk")
-    s_li, e_li = blocks[0][0], blocks[-1][1]
     raw = bytearray(b"".join(b[2] for b in blocks))
     found_off, nb = -1, 0
     for off in range(0, min(96, len(raw) - 8), 4):
@@ -406,7 +404,21 @@ def patch_reaeq_band_bytes(
         "bw_oct": round(nbw, 3),
         "enabled": bool(ne),
     }
-    return s_li, e_li, b"".join(encode_b64_lines(bytes(raw), body_indent, eol)), info
+    # Preserve multi-block VST2 layout (header / state / trailer) by re-encoding only
+    # the sub-block(s) overlapped by the patched 33-byte band record.
+    patch_end = pos + 33
+    touched: list[tuple[int, int, int, int]] = []
+    cur_off = 0
+    for b_sli, b_eli, blk in blocks:
+        b_end = cur_off + len(blk)
+        if cur_off < patch_end and b_end > pos:
+            touched.append((b_sli, b_eli, cur_off, b_end))
+        cur_off = b_end
+    s_li, e_li = touched[0][0], touched[-1][1]
+    repl_parts: list[bytes] = []
+    for _b_sli, _b_eli, c_start, c_end in touched:
+        repl_parts.extend(encode_b64_lines(bytes(raw[c_start:c_end]), body_indent, eol))
+    return s_li, e_li, b"".join(repl_parts), info
 
 
 def patch_reacomp_bytes(

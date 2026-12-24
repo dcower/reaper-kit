@@ -415,8 +415,10 @@ class ReaperKitConfig:
 
 
 def default_config() -> ReaperKitConfig:
+    """Create a default `ReaperKitConfig` instance with stock policies and plugin metadata."""
     return ReaperKitConfig()
 
 
 def default_plugin_registry() -> PluginRegistry:
+    """Create a default `PluginRegistry` populated with stock REAPER JSFX metadata."""
     return PluginRegistry.default()

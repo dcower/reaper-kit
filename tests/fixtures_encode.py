@@ -73,8 +73,7 @@ def encode_reaeq_vst_lines(
         f'{indent}<VST "VST: ReaEQ (Cockos)" reaeq.vst.dylib 0 "{custom_name}" 1919247729<56535472656571726561657100000000> ""',
         f"{indent}  {base64.b64encode(header).decode('ascii')}",
     ]
-    for i in range(0, len(st_b64), 128):
-        lines.append(f"{indent}  {st_b64[i : i + 128]}")
+    lines.extend(f"{indent}  {st_b64[i : i + 128]}" for i in range(0, len(st_b64), 128))
     lines.append(f"{indent}  {base64.b64encode(trailer).decode('ascii')}")
     lines.append(f"{indent}>")
     return lines
@@ -136,8 +135,7 @@ def encode_reacomp_vst_lines(
         f'{indent}<VST "VST: ReaComp (Cockos)" reacomp.vst.dylib 0 "{custom_name}" 1919247213<56535472636d70726561636f6d700000> ""',
         f"{indent}  {base64.b64encode(header).decode('ascii')}",
     ]
-    for i in range(0, len(b64_state), 128):
-        lines.append(f"{indent}  {b64_state[i : i + 128]}")
+    lines.extend(f"{indent}  {b64_state[i : i + 128]}" for i in range(0, len(b64_state), 128))
     lines.append(f"{indent}  {base64.b64encode(trailer).decode('ascii')}")
     lines.append(f"{indent}>")
     return lines

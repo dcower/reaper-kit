@@ -132,8 +132,15 @@ class CockosChunkCodec:
         return any(tok in low for tok in self._TOKENS)
 
     def decode(self, rpp_path: Path, byte_start: int, byte_end: int) -> dict[str, Any]:
+        span = max(0, int(byte_end) - int(byte_start))
+        if span <= 0:
+            return {}
+        with open(rpp_path, "rb") as f:
+            f.seek(int(byte_start))
+            header = f.read(min(4096, span)).splitlines()[:1]
+        name = header[0].decode("utf-8", errors="replace") if header else ""
         return decode_cockos_plugin(
-            rpp_path, {"name": "", "byte_start": byte_start, "byte_end": byte_end}
+            rpp_path, {"name": name, "byte_start": byte_start, "byte_end": byte_end}
         )
 
     def is_noop(self, rpp_path: Path, fx_row: Mapping[str, Any]) -> bool:

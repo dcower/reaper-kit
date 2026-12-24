@@ -20,7 +20,7 @@ REACOMP_DET_MODE = 4
 REACOMP_MAKEUP_SCALE = 0.5
 
 
-def _peaking_sos(freq_hz: float, gain_db: float, q: float, sr: float = 44100.0) -> np.ndarray:
+def peaking_sos(freq_hz: float, gain_db: float, q: float, sr: float = 44100.0) -> np.ndarray:
     """RBJ peaking EQ second-order section with shape (1, 6)."""
     amp = 10.0 ** (gain_db / 40.0)
     w0 = 2.0 * math.pi * freq_hz / sr
@@ -31,7 +31,7 @@ def _peaking_sos(freq_hz: float, gain_db: float, q: float, sr: float = 44100.0) 
     return np.array([[b0 / a0, b1 / a0, b2 / a0, 1.0, a1 / a0, a2 / a0]], dtype=np.float64)
 
 
-def _low_shelf_sos(
+def low_shelf_sos(
     freq_hz: float, gain_db: float, q: float = 0.707, sr: float = 44100.0
 ) -> np.ndarray:
     """RBJ low-shelf second-order section with shape (1, 6)."""
@@ -49,7 +49,7 @@ def _low_shelf_sos(
     return np.array([[b0 / a0, b1 / a0, b2 / a0, 1.0, a1 / a0, a2 / a0]], dtype=np.float64)
 
 
-def _high_shelf_sos(
+def high_shelf_sos(
     freq_hz: float, gain_db: float, q: float = 0.707, sr: float = 44100.0
 ) -> np.ndarray:
     """RBJ high-shelf second-order section with shape (1, 6)."""
@@ -67,7 +67,7 @@ def _high_shelf_sos(
     return np.array([[b0 / a0, b1 / a0, b2 / a0, 1.0, a1 / a0, a2 / a0]], dtype=np.float64)
 
 
-def _reaeq_band_sos(band: dict[str, Any], sr: float) -> np.ndarray | None:
+def reaeq_band_sos(band: dict[str, Any], sr: float) -> np.ndarray | None:
     """Convert one decoded ReaEQ band dict to a normalized biquad [b0, b1, b2, 1, a1, a2]."""
     if not band.get("enabled", True):
         return None
@@ -132,7 +132,7 @@ def apply_reaeq(
     x: np.ndarray, bands: list[dict[str, Any]], sr: float, eq_gain: float = 1.0
 ) -> np.ndarray:
     """Apply a cascade of ReaEQ biquad bands plus optional global linear gain."""
-    sos = [s for s in (_reaeq_band_sos(b, sr) for b in bands) if s is not None]
+    sos = [s for s in (reaeq_band_sos(b, sr) for b in bands) if s is not None]
     y = signal.sosfilt(np.vstack(sos), x, axis=0) if sos else x
     if abs(eq_gain - 1.0) > 1e-6:
         y = y * eq_gain
@@ -182,7 +182,7 @@ def apply_reaeq_with_envs(
                 bb["freq_hz"] = norm_to_hz(float(dyn[0][s0]))
             if 2 in dyn:
                 bb["bw_oct"] = norm_to_bw(float(dyn[2][s0]))
-            sos = _reaeq_band_sos(bb, sr)
+            sos = reaeq_band_sos(bb, sr)
             if sos is None:
                 yout[s0:s1] = y_main[s0:s1]
             else:
@@ -360,17 +360,23 @@ def eval_envelope(
     return _fader_to_amp(out) if voltype == 1 else out
 
 
+# Backwards-compatible underscore aliases
+_peaking_sos = peaking_sos
+_low_shelf_sos = low_shelf_sos
+_high_shelf_sos = high_shelf_sos
+_reaeq_band_sos = reaeq_band_sos
+
 __all__ = [
     "HAS_NUMBA",
     "REACOMP_DET_MODE",
     "REACOMP_MAKEUP_SCALE",
     "_fader_to_amp",
-    "_high_shelf_sos",
-    "_low_shelf_sos",
-    "_peaking_sos",
-    "_reaeq_band_sos",
     "apply_reacomp",
     "apply_reaeq",
     "apply_reaeq_with_envs",
     "eval_envelope",
+    "high_shelf_sos",
+    "low_shelf_sos",
+    "peaking_sos",
+    "reaeq_band_sos",
 ]
