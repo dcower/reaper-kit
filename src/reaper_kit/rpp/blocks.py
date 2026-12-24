@@ -18,10 +18,10 @@ RENDER_CFG_WAV32 = "ZXZhdyAAAA=="
 
 # Verified valid RENDER_STEMS values (avoid 2 or 131, which trigger empty-render errors).
 RENDER_STEMS_MODES: dict[str, int] = {
-    "master": 0,         # Master mix only
-    "master+stems": 1,   # Master mix + selected track stems (pre-master)
-    "stems": 3,          # Selected track stems ONLY (pre-master, bypasses master FX)
-    "via-master": 128,   # Selected track stems ONLY routed through Master FX
+    "master": 0,  # Master mix only
+    "master+stems": 1,  # Master mix + selected track stems (pre-master)
+    "stems": 3,  # Selected track stems ONLY (pre-master, bypasses master FX)
+    "via-master": 128,  # Selected track stems ONLY routed through Master FX
 }
 
 REAEQ_TYPE_MAP: dict[str, int] = {
@@ -45,22 +45,22 @@ REAEQ_TYPE_MAP: dict[str, int] = {
 
 # Re-export EOL/GUID helpers for convenience.
 __all__ = [
+    "REAEQ_TYPE_MAP",
     "RENDER_CFG_WAV24",
     "RENDER_CFG_WAV32",
     "RENDER_STEMS_MODES",
-    "REAEQ_TYPE_MAP",
-    "detect_eol",
-    "new_guid",
-    "wet_range_points",
-    "build_parmenv_block",
-    "build_volenv_block",
-    "build_jsfx_block",
-    "build_reaeq_block",
-    "make_muted_track_stub",
-    "wrap_fxchain_block",
     "build_gate_fade_pts",
-    "patch_reaeq_band_bytes",
+    "build_jsfx_block",
+    "build_parmenv_block",
+    "build_reaeq_block",
+    "build_volenv_block",
+    "detect_eol",
+    "make_muted_track_stub",
+    "new_guid",
     "patch_reacomp_bytes",
+    "patch_reaeq_band_bytes",
+    "wet_range_points",
+    "wrap_fxchain_block",
 ]
 
 
@@ -266,7 +266,9 @@ def build_reaeq_block(
     if wet_range is not None:
         wet_param = f"{3 * len(bands) + 2}:wet"
         pts = wet_range_points(wet_range[0], wet_range[1], ramp_s=wet_ramp_s)
-        out += build_parmenv_block(wet_param, pts, label=f"Wet / {custom_name}", indent=indent, eol=eol)
+        out += build_parmenv_block(
+            wet_param, pts, label=f"Wet / {custom_name}", indent=indent, eol=eol
+        )
     return out
 
 
@@ -279,8 +281,8 @@ def wrap_fxchain_block(fx_bytes: bytes, eol: str = "\n") -> bytes:
         f"      LASTSEL 0{eol}"
         f"      DOCKED 0{eol}"
         f"      BYPASS 0 0 0{eol}"
-    ).encode("utf-8")
-    return header + fx_bytes + f"    >{eol}".encode("utf-8")
+    ).encode()
+    return header + fx_bytes + f"    >{eol}".encode()
 
 
 def make_muted_track_stub(raw_track: bytes, eol: bytes) -> bytes:
@@ -316,8 +318,15 @@ def make_muted_track_stub(raw_track: bytes, eol: bytes) -> bytes:
 
 
 _DET_NAME_MAP: dict[str, int] = {
-    "main": 0, "main l+r": 0, "main l": 1, "aux": 2, "aux l+r": 2, "sidechain": 2,
-    "main r": 3, "aux l": 4, "aux r": 5,
+    "main": 0,
+    "main l+r": 0,
+    "main l": 1,
+    "aux": 2,
+    "aux l+r": 2,
+    "sidechain": 2,
+    "main r": 3,
+    "aux l": 4,
+    "aux r": 5,
 }
 
 
@@ -376,13 +385,27 @@ def patch_reaeq_band_bytes(
         raise ValueError(f"ReaEQ band_num {band_num} invalid (found_off={found_off}, nb={nb})")
     pos = found_off + 8 + (band_num - 1) * 33
     ct, ce, cf, cg, cbw, clog = struct.unpack_from("<2i3dB", raw, pos)
-    nt = (REAEQ_TYPE_MAP.get(str(band_type).lower(), ct) if isinstance(band_type, str) else int(band_type)) if band_type is not None else ct
+    nt = (
+        (
+            REAEQ_TYPE_MAP.get(str(band_type).lower(), ct)
+            if isinstance(band_type, str)
+            else int(band_type)
+        )
+        if band_type is not None
+        else ct
+    )
     ne = (1 if enabled else 0) if enabled is not None else ce
     nf = float(freq_hz) if freq_hz is not None else cf
     ng = (10.0 ** (float(gain_db) / 20.0)) if gain_db is not None else cg
     nbw = float(bw_oct) if bw_oct is not None else cbw
     struct.pack_into("<2i3dB", raw, pos, nt, ne, nf, ng, nbw, clog)
-    info = {"band": band_num, "freq_hz": round(nf, 1), "gain_db": round(20.0 * math.log10(max(ng, 1e-9)), 2), "bw_oct": round(nbw, 3), "enabled": bool(ne)}
+    info = {
+        "band": band_num,
+        "freq_hz": round(nf, 1),
+        "gain_db": round(20.0 * math.log10(max(ng, 1e-9)), 2),
+        "bw_oct": round(nbw, 3),
+        "enabled": bool(ne),
+    }
     return s_li, e_li, b"".join(encode_b64_lines(bytes(raw), body_indent, eol)), info
 
 
@@ -417,13 +440,23 @@ def patch_reacomp_bytes(
             if release_ms is not None:
                 vals[3] = max(0.0, float(release_ms) / 5000.0)
             if detector_input is not None:
-                det_id = _DET_NAME_MAP.get(str(detector_input).lower(), 0) if isinstance(detector_input, str) else int(detector_input)
+                det_id = (
+                    _DET_NAME_MAP.get(str(detector_input).lower(), 0)
+                    if isinstance(detector_input, str)
+                    else int(detector_input)
+                )
                 vals[8] = float(det_id) / 1024.0
             if dry_db is not None:
                 vals[10] = 0.0 if dry_db <= -120.0 else float(10.0 ** (dry_db / 20.0))
             if wet_db is not None:
                 vals[11] = 0.0 if wet_db <= -120.0 else float(10.0 ** (wet_db / 20.0))
             struct.pack_into(f"<{nf}f", raw, 8, *vals)
-            info = {"thresh_db": round(20.0 * math.log10(max(vals[0], 1e-6)), 2), "ratio": round(1.0 + vals[1] * 99.0, 2) if vals[1] <= 1.0 else round(vals[1], 2), "attack_ms": round(vals[2] * 500.0, 2), "release_ms": round(vals[3] * 5000.0, 1), "detector_id": int(round(vals[8] * 1024))}
+            info = {
+                "thresh_db": round(20.0 * math.log10(max(vals[0], 1e-6)), 2),
+                "ratio": round(1.0 + vals[1] * 99.0, 2) if vals[1] <= 1.0 else round(vals[1], 2),
+                "attack_ms": round(vals[2] * 500.0, 2),
+                "release_ms": round(vals[3] * 5000.0, 1),
+                "detector_id": round(vals[8] * 1024),
+            }
             return s_li, e_li, b"".join(encode_b64_lines(bytes(raw), body_indent, eol)), info
     raise ValueError("Could not find ReaComp marker block in FX chunk")

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import math
 import re
 from collections.abc import Sequence
@@ -9,6 +10,8 @@ from pathlib import Path
 from typing import Any
 
 from .tokens import new_guid
+
+logger = logging.getLogger(__name__)
 
 DEFAULT_BPM = 120.0
 
@@ -70,7 +73,7 @@ def parse_stretch_marker_shift(raw_line: bytes, shift_s: float) -> bytes:
             try:
                 toks[0] = f"{float(toks[0]) - shift_s:.10g}"
             except ValueError:
-                toks = toks
+                logger.debug("Skipping non-numeric stretch marker position: %r", toks[0])
         new_groups.append(" ".join(toks))
     return indent + ("SM " + " + ".join(new_groups)).encode("ascii") + eol
 
@@ -178,8 +181,8 @@ def extract_midi_notes_from_item(
     src_dur_s = tick_acc * sec_per_tick
     notes: list[dict[str, Any]] = []
     if loop_enabled and src_dur_s > 0.05 and (src_dur_s < item_len_s + soffs - 0.02):
-        start_k = int(math.floor(soffs / src_dur_s))
-        end_k = int(math.ceil((soffs + item_len_s) / src_dur_s))
+        start_k = math.floor(soffs / src_dur_s)
+        end_k = math.ceil((soffs + item_len_s) / src_dur_s)
         for k in range(start_k, end_k + 1):
             base_s = k * src_dur_s - soffs
             for tk, note, vel, ch in raw_notes:
@@ -295,10 +298,10 @@ def slice_midi_source_lines(
     out_ticks_per_sec = ppq * qn_per_sec
 
     eff_soffs_qn = soffs_qn if soffs_qn is not None else (soffs_sec * qn_per_sec)
-    soffs_ticks = int(round(eff_soffs_qn * ppq))
-    win_start_t = soffs_ticks + int(round(trim_left_s * ticks_per_sec))
-    win_end_t = win_start_t + int(round(new_len_s * ticks_per_sec))
-    out_total_ticks = max(1, int(round(new_len_s * out_ticks_per_sec)))
+    soffs_ticks = round(eff_soffs_qn * ppq)
+    win_start_t = soffs_ticks + round(trim_left_s * ticks_per_sec)
+    win_end_t = win_start_t + round(new_len_s * ticks_per_sec)
+    out_total_ticks = max(1, round(new_len_s * out_ticks_per_sec))
 
     musical_events = [
         (tk, bv)
@@ -330,13 +333,13 @@ def slice_midi_source_lines(
             cycle_notes.append((t_on, max(t_on + 1, end_fallback), ch, pitch, vel))
 
     if loop_flag and src_total_ticks > 0:
-        k_min = max(0, int(math.floor((win_start_t - humanize_pull_ticks) / src_total_ticks)))
-        k_max = max(k_min, int(math.floor(win_end_t / src_total_ticks)))
+        k_min = max(0, math.floor((win_start_t - humanize_pull_ticks) / src_total_ticks))
+        k_max = max(k_min, math.floor(win_end_t / src_total_ticks))
     else:
         k_min, k_max = 0, 0
 
     def _map_tick(src_t: int) -> int:
-        return max(0, min(out_total_ticks, int(round((src_t - win_start_t) / eff_rate))))
+        return max(0, min(out_total_ticks, round((src_t - win_start_t) / eff_rate)))
 
     eff_transpose = int(transpose_st) if (allow_transpose and transpose_st != 0) else 0
     out_events: list[tuple[int, int, list[int]]] = []
@@ -349,7 +352,11 @@ def slice_midi_source_lines(
         for t_on, t_off, ch, pitch, vel in cycle_notes:
             a_on = t_on + off_t
             a_off = t_off + off_t
-            if a_off <= win_start_t or a_on >= win_end_t or a_on < win_start_t - humanize_pull_ticks:
+            if (
+                a_off <= win_start_t
+                or a_on >= win_end_t
+                or a_on < win_start_t - humanize_pull_ticks
+            ):
                 continue
             clipped_on = max(win_start_t, a_on)
             clipped_off = min(win_end_t - 1, a_off)
@@ -400,7 +407,9 @@ def slice_midi_source_lines(
     out_events.sort(key=lambda x: (x[0], x[1]))
 
     res: list[bytes] = [header_indent + b"<SOURCE MIDI" + eol]
-    res.append(hasdata_line if hasdata_line else (ev_indent + f"HASDATA 1 {ppq} QN".encode("ascii") + eol))
+    res.append(
+        hasdata_line if hasdata_line else (ev_indent + f"HASDATA 1 {ppq} QN".encode("ascii") + eol)
+    )
     if ccinterp_line:
         res.append(ccinterp_line)
     res.append(ev_indent + f"POOLEDEVTS {new_guid()}".encode("ascii") + eol)
@@ -454,11 +463,11 @@ _parse_sm_shift = parse_stretch_marker_shift
 __all__ = [
     "DEFAULT_BPM",
     "DRUM_TRACK_KEYWORDS",
+    "_parse_sm_shift",
+    "_slice_midi_source_lines",
     "extract_midi_notes_from_item",
     "is_drum_track",
     "parse_stretch_marker_shift",
     "safe_midi_transpose",
     "slice_midi_source_lines",
-    "_parse_sm_shift",
-    "_slice_midi_source_lines",
 ]

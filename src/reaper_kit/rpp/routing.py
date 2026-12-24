@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 from collections import defaultdict
 from typing import Any
 
@@ -15,7 +14,7 @@ def fmt_mmss(sec: float) -> str:
     sec = max(0.0, float(sec))
     m = int(sec // 60)
     s = sec - m * 60
-    return f"{m:02d}:{s:04.1f}" if s % 1 >= 0.05 else f"{m:02d}:{int(round(s)):02d}"
+    return f"{m:02d}:{s:04.1f}" if s % 1 >= 0.05 else f"{m:02d}:{round(s):02d}"
 
 
 def eval_env_simple(pts: list[tuple[float, float, int]], t: float, side: str = "right") -> float:
@@ -81,7 +80,9 @@ def eval_env_simple(pts: list[tuple[float, float, int]], t: float, side: str = "
 _eval_env_simple = eval_env_simple
 
 
-def is_muted_by_muteenv_entire_window(pts: list[tuple[float, float, int]], st: float, en: float) -> bool:
+def is_muted_by_muteenv_entire_window(
+    pts: list[tuple[float, float, int]], st: float, en: float
+) -> bool:
     """Return True if a MUTEENV keeps the track muted (< 0.5) across the entire [st, en] window."""
     if not pts:
         return False
@@ -90,9 +91,7 @@ def is_muted_by_muteenv_entire_window(pts: list[tuple[float, float, int]], st: f
     for t_p, v_p, _ in pts:
         if st < t_p < en and v_p >= 0.5:
             return False
-    if eval_env_simple(pts, 0.5 * (st + en), side="right") >= 0.5:
-        return False
-    return True
+    return eval_env_simple(pts, 0.5 * (st + en), side="right") < 0.5
 
 
 def active_track_closure(
@@ -137,12 +136,22 @@ def active_track_closure(
                 continue
             if t["mainsend"] and t["parent_idx"] > 0:
                 p = tmap.get(t["parent_idx"])
-                if p and not p["effective_muted"] and p["idx"] not in mute_silenced and p["idx"] not in active:
+                if (
+                    p
+                    and not p["effective_muted"]
+                    and p["idx"] not in mute_silenced
+                    and p["idx"] not in active
+                ):
                     active.add(p["idx"])
                     changed = True
             for s in sends_by_src.get(tidx, []):
                 dst = tmap.get(s["dst_idx"])
-                if dst and not dst["effective_muted"] and dst["idx"] not in mute_silenced and dst["idx"] not in active:
+                if (
+                    dst
+                    and not dst["effective_muted"]
+                    and dst["idx"] not in mute_silenced
+                    and dst["idx"] not in active
+                ):
                     active.add(dst["idx"])
                     changed = True
 
@@ -231,8 +240,10 @@ def describe_fx(idx: RppIndex, fx: dict[str, Any], decode_details: bool = False)
         if "reaeq" in low:
             bands = decode_reaeq_chunk(idx.rpp_path, fx["byte_start"], fx["byte_end"])
             out["reaeq_bands"] = [
-                b for b in bands
-                if b["enabled"] and (abs(b["gain_db"]) >= 0.05 or b["type"] in ("HPF", "LPF", "Notch", "BandPass"))
+                b
+                for b in bands
+                if b["enabled"]
+                and (abs(b["gain_db"]) >= 0.05 or b["type"] in ("HPF", "LPF", "Notch", "BandPass"))
             ]
         elif "reacomp" in low:
             rc = decode_reacomp_chunk(idx.rpp_path, fx["byte_start"], fx["byte_end"])
@@ -279,7 +290,7 @@ def detect_orphaned_sidechains(
                         has_active_consumer = True
                         break
                     state = "BYPASSED" if f["bypassed"] else "INACTIVE"
-                    bypassed_sc_fx.append(f"#{f['slot_idx']+1} {f['name']} ({state})")
+                    bypassed_sc_fx.append(f"#{f['slot_idx'] + 1} {f['name']} ({state})")
         if not has_active_consumer:
             dst_t = tmap.get(dst_idx, {})
             for s in sc_sends:
@@ -297,7 +308,7 @@ def detect_orphaned_sidechains(
                         "dst_name": dst_t.get("path", f"#{dst_idx}"),
                         "vol_db": s["vol_db"],
                         "tap_mode": send_tap_mode(s["mode"]),
-                        "channels": f"{s['src_chan']+1}/{s['src_chan']+2}->{s['dst_chan']+1}/{s['dst_chan']+2}",
+                        "channels": f"{s['src_chan'] + 1}/{s['src_chan'] + 2}->{s['dst_chan'] + 1}/{s['dst_chan'] + 2}",
                         "reason": reason,
                     }
                 )
@@ -309,7 +320,9 @@ def analyze_routing(idx: RppIndex, song_query: str | None = None) -> dict[str, A
     tmap = idx.get_track_map()
     if song_query:
         song = idx.find_song(song_query)
-        active_set, _, active_sends_by_dst = active_track_closure(idx, song["start_s"], song["end_s"])
+        active_set, _, active_sends_by_dst = active_track_closure(
+            idx, song["start_s"], song["end_s"]
+        )
         scope_name = song["name"]
     else:
         active_set = {t["idx"] for t in tmap.values() if not t["effective_muted"]}
@@ -333,7 +346,11 @@ def analyze_routing(idx: RppIndex, song_query: str | None = None) -> dict[str, A
     nodes: list[dict[str, Any]] = []
     for tidx in sorted(active_set):
         t = tmap[tidx]
-        af = [describe_fx(idx, f, decode_details=True) for f in fx_by_track.get(tidx, []) if f["is_active"]]
+        af = [
+            describe_fx(idx, f, decode_details=True)
+            for f in fx_by_track.get(tidx, [])
+            if f["is_active"]
+        ]
         for fx_desc in af:
             pms = pmods_by_fx.get(fx_desc["id"], [])
             if pms:
@@ -396,7 +413,8 @@ def trace_signal_path(
             nxt = t["parent_idx"]
         else:
             cand = [
-                s for s in sends_by_src.get(cur, [])
+                s
+                for s in sends_by_src.get(cur, [])
                 if not s["muted"] and s["src_chan"] >= 0 and s["dst_idx"] not in visited
             ]
             cand.sort(key=lambda s: -s["vol_lin"])
@@ -437,8 +455,11 @@ _resolve_track = resolve_track
 
 
 def compute_song_silence_gaps(
-    st: float, en: float, items_by_track: dict[int, list[dict[str, Any]]],
-    mute_pts: dict[int, list[tuple[float, float, int]]], vol_pts: dict[int, list[tuple[float, float, int]]],
+    st: float,
+    en: float,
+    items_by_track: dict[int, list[dict[str, Any]]],
+    mute_pts: dict[int, list[tuple[float, float, int]]],
+    vol_pts: dict[int, list[tuple[float, float, int]]],
     min_gap_s: float = 3.0,
 ) -> tuple[float, float, list[dict[str, Any]]]:
     """Compute (finished_duration_s, fill_pct, silence_gaps) for a song region [st, en]."""
@@ -447,7 +468,11 @@ def compute_song_silence_gaps(
         for it in its:
             a, b = max(st, it["pos_s"]), min(en, it["end_s"])
             mid = 0.5 * (a + b)
-            if b <= a or (ti in mute_pts and eval_env_simple(mute_pts[ti], mid) < 0.5) or (ti in vol_pts and eval_env_simple(vol_pts[ti], mid) <= 1e-4):
+            if (
+                b <= a
+                or (ti in mute_pts and eval_env_simple(mute_pts[ti], mid) < 0.5)
+                or (ti in vol_pts and eval_env_simple(vol_pts[ti], mid) <= 1e-4)
+            ):
                 continue
             intervals.append((a - st, b - st))
     merged: list[list[float]] = []
@@ -460,8 +485,26 @@ def compute_song_silence_gaps(
     cur = 0.0
     for a, b in merged:
         if a - cur >= min_gap_s:
-            gaps.append({"start_s": round(cur, 2), "end_s": round(a, 2), "dur_s": round(a - cur, 1), "window": f"{fmt_mmss(cur)}-{fmt_mmss(a)} ({a - cur:.0f}s)"})
+            gaps.append(
+                {
+                    "start_s": round(cur, 2),
+                    "end_s": round(a, 2),
+                    "dur_s": round(a - cur, 1),
+                    "window": f"{fmt_mmss(cur)}-{fmt_mmss(a)} ({a - cur:.0f}s)",
+                }
+            )
         cur = max(cur, b)
     if dur - cur >= min_gap_s:
-        gaps.append({"start_s": round(cur, 2), "end_s": round(dur, 2), "dur_s": round(dur - cur, 1), "window": f"{fmt_mmss(cur)}-{fmt_mmss(dur)} ({dur - cur:.0f}s)"})
-    return round(gaps[0]["start_s"] if gaps else dur, 2), min(100.0, round(100.0 * sum(b - a for a, b in merged) / dur, 1)), gaps
+        gaps.append(
+            {
+                "start_s": round(cur, 2),
+                "end_s": round(dur, 2),
+                "dur_s": round(dur - cur, 1),
+                "window": f"{fmt_mmss(cur)}-{fmt_mmss(dur)} ({dur - cur:.0f}s)",
+            }
+        )
+    return (
+        round(gaps[0]["start_s"] if gaps else dur, 2),
+        min(100.0, round(100.0 * sum(b - a for a, b in merged) / dur, 1)),
+        gaps,
+    )

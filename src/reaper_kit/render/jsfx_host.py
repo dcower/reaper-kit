@@ -117,7 +117,9 @@ def run_jsfx(
     proc = JSFXProcessor(resolved, sr=sr, block_size=block_size, lib_path=lib_path, search_path=sp)
     try:
         proc.set_sliders({i: float(v) for i, v in enumerate(sliders) if v is not None})
-        return proc.process(np.ascontiguousarray(x, dtype=np.float64), reset=True, compensate_pdc=True)
+        return proc.process(
+            np.ascontiguousarray(x, dtype=np.float64), reset=True, compensate_pdc=True
+        )
     finally:
         proc.close()
 
@@ -204,7 +206,9 @@ def run_js_fx_node(
         extra = [k for k in param_envs if k != "0"]
         if extra and warn_fn is not None:
             warn_fn(f"{where}/{fx['name']}: ignoring envelopes on params {extra}")
-        lim = np.float32(2.0 ** ((float(sl[1]) if len(sl) > 1 and sl[1] is not None else 0.0) / 6.0))
+        lim = np.float32(
+            2.0 ** ((float(sl[1]) if len(sl) > 1 and sl[1] is not None else 0.0) / 6.0)
+        )
         y = buf.copy()
         gain_lin = (
             np.float32(2.0 ** (float(gain_db[0]) / 6.0))
@@ -236,7 +240,13 @@ def run_js_fx_node(
     y = buf.copy()
     if param_trajs and not all_const:
         y[:, :n_out] = run_jsfx_automated(
-            path, sl, param_trajs, buf[:, :nch], sr, block_size=auto_block_size, registry=registry,
+            path,
+            sl,
+            param_trajs,
+            buf[:, :nch],
+            sr,
+            block_size=auto_block_size,
+            registry=registry,
         )[:, :n_out]
     else:
         y[:, :n_out] = run_jsfx(path, sl, buf[:, :nch], sr, registry=registry)[:, :n_out]

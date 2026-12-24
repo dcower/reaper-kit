@@ -10,6 +10,7 @@ from scipy import signal
 
 try:
     from numba import njit
+
     HAS_NUMBA = True
 except ImportError:
     HAS_NUMBA = False
@@ -30,7 +31,9 @@ def _peaking_sos(freq_hz: float, gain_db: float, q: float, sr: float = 44100.0) 
     return np.array([[b0 / a0, b1 / a0, b2 / a0, 1.0, a1 / a0, a2 / a0]], dtype=np.float64)
 
 
-def _low_shelf_sos(freq_hz: float, gain_db: float, q: float = 0.707, sr: float = 44100.0) -> np.ndarray:
+def _low_shelf_sos(
+    freq_hz: float, gain_db: float, q: float = 0.707, sr: float = 44100.0
+) -> np.ndarray:
     """RBJ low-shelf second-order section with shape (1, 6)."""
     amp = 10.0 ** (gain_db / 40.0)
     w0 = 2.0 * math.pi * freq_hz / sr
@@ -46,7 +49,9 @@ def _low_shelf_sos(freq_hz: float, gain_db: float, q: float = 0.707, sr: float =
     return np.array([[b0 / a0, b1 / a0, b2 / a0, 1.0, a1 / a0, a2 / a0]], dtype=np.float64)
 
 
-def _high_shelf_sos(freq_hz: float, gain_db: float, q: float = 0.707, sr: float = 44100.0) -> np.ndarray:
+def _high_shelf_sos(
+    freq_hz: float, gain_db: float, q: float = 0.707, sr: float = 44100.0
+) -> np.ndarray:
     """RBJ high-shelf second-order section with shape (1, 6)."""
     amp = 10.0 ** (gain_db / 40.0)
     w0 = 2.0 * math.pi * freq_hz / sr
@@ -73,7 +78,10 @@ def _reaeq_band_sos(band: dict[str, Any], sr: float) -> np.ndarray | None:
     bw = max(0.05, float(band.get("bw_oct", 1.0)))
     if btype == "LPF" and f_raw >= sr * 0.47:
         return None
-    if btype in ("Band", "Band(Legacy)", "Band(Alt)", "ParallelBand", "LowShelf", "HighShelf") and abs(gdb) < 1e-4:
+    if (
+        btype in ("Band", "Band(Legacy)", "Band(Alt)", "ParallelBand", "LowShelf", "HighShelf")
+        and abs(gdb) < 1e-4
+    ):
         return None
     gdb = max(-60.0, min(36.0, gdb))
     w0 = 2.0 * math.pi * f0 / sr
@@ -120,7 +128,9 @@ def _reaeq_band_sos(band: dict[str, Any], sr: float) -> np.ndarray | None:
     return np.array([b0 / a0, b1 / a0, b2 / a0, 1.0, a1 / a0, a2 / a0], dtype=np.float64)
 
 
-def apply_reaeq(x: np.ndarray, bands: list[dict[str, Any]], sr: float, eq_gain: float = 1.0) -> np.ndarray:
+def apply_reaeq(
+    x: np.ndarray, bands: list[dict[str, Any]], sr: float, eq_gain: float = 1.0
+) -> np.ndarray:
     """Apply a cascade of ReaEQ biquad bands plus optional global linear gain."""
     sos = [s for s in (_reaeq_band_sos(b, sr) for b in bands) if s is not None]
     y = signal.sosfilt(np.vstack(sos), x, axis=0) if sos else x
@@ -223,15 +233,13 @@ def _reacomp_core_impl(
             d2 = 0.5 * (l_v * l_v + r_v * r_v)
             d = math.sqrt(d2)
         else:
-            a0, a1 = abs(l_v), abs(r_v)
-            d = a1 if a1 > a0 else a0
+            d = max(abs(l_v), abs(r_v))
             d2 = d * d
         if use_box:
             rsum += d2 - ring[rpos]
             ring[rpos] = d2
             rpos = rpos + 1 if rpos + 1 < buf_n else 0
-            if rsum < 0.0:
-                rsum = 0.0
+            rsum = max(rsum, 0.0)
             d = math.sqrt(rsum * inv_box)
         lvl = 20.0 * math.log10(d + 1e-12)
         over = lvl - thr_db
@@ -252,7 +260,9 @@ def _reacomp_core_impl(
     return out
 
 
-_reacomp_core = njit(cache=True, nogil=True)(_reacomp_core_impl) if HAS_NUMBA else _reacomp_core_impl
+_reacomp_core = (
+    njit(cache=True, nogil=True)(_reacomp_core_impl) if HAS_NUMBA else _reacomp_core_impl
+)
 
 
 def apply_reacomp(buf: np.ndarray, comp: dict[str, Any], sr: float) -> np.ndarray:
@@ -278,7 +288,7 @@ def apply_reacomp(buf: np.ndarray, comp: dict[str, Any], sr: float) -> np.ndarra
     att_c = math.exp(-1.0 / (sr * att_ms * 0.001)) if att_ms > 1e-3 else 0.0
     rel_c = math.exp(-1.0 / (sr * max(rel_ms, 0.05) * 0.001))
     rms_ms = float(comp.get("rms_ms", 0.0))
-    rms_box_n = max(1, int(round(sr * rms_ms * 0.001))) if rms_ms > 1e-3 else 0
+    rms_box_n = max(1, round(sr * rms_ms * 0.001)) if rms_ms > 1e-3 else 0
     mk_scale = float(comp.get("makeup_scale", REACOMP_MAKEUP_SCALE))
     makeup_db = -thr * (1.0 - 1.0 / ratio) * mk_scale if comp.get("auto_makeup") else 0.0
     slope_scale = float(comp.get("slope_scale", 1.0))
@@ -313,7 +323,9 @@ def _fader_to_amp(v: np.ndarray) -> np.ndarray:
     return np.where(v <= 0.0, 0.0, 10.0 ** (db / 20.0))
 
 
-def eval_envelope(pts: list[tuple[float, float, int]], t: np.ndarray, voltype: int = 0) -> np.ndarray:
+def eval_envelope(
+    pts: list[tuple[float, float, int]], t: np.ndarray, voltype: int = 0
+) -> np.ndarray:
     """Evaluate REAPER envelope points at project times `t` (linear, square, sine, slow/fast + VOLTYPE 1)."""
     if not pts:
         raise ValueError("empty envelope")

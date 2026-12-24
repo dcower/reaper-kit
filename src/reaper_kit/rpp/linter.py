@@ -9,66 +9,16 @@ from typing import Any
 
 from ..config import PluginRegistry, ProtectionPolicy
 from .indexer import RppIndex
-from .routing import resolve_track
+from .linter_helpers import (
+    _estimate_op_positive_boost_db,
+    _norm_js_path,
+    _slider_float,
+    audit_recipe_artist_fx_touches,
+    infer_core_bus_tracks,
+    load_boundaries_rpp_s,
+)
 from .recipe import apply_patch_recipe, expand_recipe_ops
-
-
-def _slider_float(sliders: Sequence[Any], idx0: int, default: float | None = None) -> float | None:
-    if idx0 < 0 or idx0 >= len(sliders) or sliders[idx0] in (None, "-"):
-        return default
-    try:
-        return float(sliders[idx0])
-    except (TypeError, ValueError):
-        return default
-
-
-def _norm_js_path(js_path: str | None) -> str:
-    return (js_path or "").strip().replace("\\", "/").lower()
-
-
-def infer_core_bus_tracks(
-    idx: RppIndex,
-    tmap: Mapping[int, Mapping[str, Any]],
-    policy: ProtectionPolicy | None = None,
-) -> frozenset[int]:
-    """Infer core mix-bus tracks from policy override or project folder/send topology.
-
-    Returns ``policy.core_bus_tracks`` when explicitly provided; otherwise infers Master (0),
-    folder parent tracks (``isbus_type == 1`` or referenced by ``parent_idx``), and active
-    audio send-return buses (``dst_idx`` of unmuted sends).
-    """
-    if policy is not None and policy.core_bus_tracks is not None:
-        return frozenset(int(x) for x in policy.core_bus_tracks)
-
-    buses: set[int] = {0}
-    for tid, tr in tmap.items():
-        if int(tr.get("isbus_type") or 0) == 1:
-            buses.add(int(tid))
-        parent = int(tr.get("parent_idx") or 0)
-        if parent > 0 and parent in tmap:
-            buses.add(parent)
-    for s in idx.get_sends():
-        if not s.get("muted"):
-            dst = int(s.get("dst_idx") or 0)
-            if dst > 0 and dst in tmap:
-                buses.add(dst)
-    return frozenset(buses)
-
-
-def _estimate_op_positive_boost_db(op: Mapping[str, Any], plugins: PluginRegistry) -> float:
-    if bool(op.get("bypassed", False)):
-        return 0.0
-    kind = str(op.get("op", ""))
-    if kind == "set_track_vol":
-        v = op.get("vol_db")
-        return max(0.0, float(v)) if v is not None else 0.0
-    if kind == "insert_reaeq":
-        best = 0.0
-        for b in op.get("bands") or []:
-            if b.get("enabled", True):
-                best = max(best, float(b.get("gain_db", 0.0)))
-        return max(0.0, best)
-    return float(plugins.estimate_boost_db(op))
+from .routing import resolve_track
 
 
 def lint_recipe(
@@ -134,7 +84,11 @@ def lint_recipe(
                     song_start_s = float(s_obj["start_s"])
                     song_end_s = float(s_obj["end_s"])
                 except (KeyError, ValueError) as exc:
-                    _add("WARNING", "SONG_RANGE_UNRESOLVED", f"Could not resolve song {song_q!r}: {exc}")
+                    _add(
+                        "WARNING",
+                        "SONG_RANGE_UNRESOLVED",
+                        f"Could not resolve song {song_q!r}: {exc}",
+                    )
         try:
             dry = apply_patch_recipe(
                 rpp_path=src_path,
@@ -148,7 +102,11 @@ def lint_recipe(
             )
             artist_fx_touches = list(dry.get("artist_fx_touches") or [])
         except Exception as exc:
-            _add("WARNING", "DRY_RUN_AUDIT_SKIPPED", f"Could not run src_rpp artist_fx_touches dry-run: {exc}")
+            _add(
+                "WARNING",
+                "DRY_RUN_AUDIT_SKIPPED",
+                f"Could not run src_rpp artist_fx_touches dry-run: {exc}",
+            )
 
     def _resolve_tkey(raw_t: Any) -> tuple[int | str, str]:
         s = str(raw_t if raw_t is not None else 0).strip()
@@ -205,20 +163,37 @@ def lint_recipe(
                 )
 
             is_vol_op = (
-                (kind == "insert_jsfx" and jp in ("utility/volume", "utility/volume_pan", "utility/volume_pan_sample_accurate_auto"))
-                or (kind == "edit_envelope_region" and str(op.get("mode", "scale_db")) in ("scale_db", "set_db"))
+                kind == "insert_jsfx"
+                and jp
+                in (
+                    "utility/volume",
+                    "utility/volume_pan",
+                    "utility/volume_pan_sample_accurate_auto",
+                )
+            ) or (
+                kind == "edit_envelope_region"
+                and str(op.get("mode", "scale_db")) in ("scale_db", "set_db")
             )
             if is_vol_op and not bypassed and len(wr) >= 2:
                 ramp_s = float(op.get("wet_ramp_s", op.get("ramp_s", 0.05)))
-                gain_db = float(_slider_float(sl, 0, 0.0) or 0.0) if kind == "insert_jsfx" else float(op.get("value", 0.0))
+                gain_db = (
+                    float(_slider_float(sl, 0, 0.0) or 0.0)
+                    if kind == "insert_jsfx"
+                    else float(op.get("value", 0.0))
+                )
                 if ramp_s < min_volume_ramp_s:
                     unaligned: list[float] = []
                     for edge in (float(wr[0]), float(wr[1])):
-                        if (song_start_s is not None and edge <= song_start_s + 1.0) or (song_end_s is not None and edge >= song_end_s - 1.0):
+                        if (song_start_s is not None and edge <= song_start_s + 1.0) or (
+                            song_end_s is not None and edge >= song_end_s - 1.0
+                        ):
                             continue
                         if edge <= 1.0 or edge >= 3000.0:
                             continue
-                        if boundaries and min(abs(edge - b) for b in boundaries) <= boundary_tolerance_s:
+                        if (
+                            boundaries
+                            and min(abs(edge - b) for b in boundaries) <= boundary_tolerance_s
+                        ):
                             continue
                         unaligned.append(round(edge, 2))
                     if unaligned:
@@ -237,16 +212,26 @@ def lint_recipe(
 
         is_nl, nl_desc = eff_plugins.classify_nonlinear(op)
         if is_nl:
-            nonlinear_by_track.setdefault(tkey, []).append({"op_index": oi, "plugin": nl_desc, "custom_name": str(op.get("custom_name", ""))})
+            nonlinear_by_track.setdefault(tkey, []).append(
+                {"op_index": oi, "plugin": nl_desc, "custom_name": str(op.get("custom_name", ""))}
+            )
 
         ceil_db, ceil_desc = eff_plugins.extract_ceiling_db(op)
         if ceil_db is not None:
-            ceilings_by_track.setdefault(tkey, []).append({"op_index": oi, "ceiling_dbfs": round(ceil_db, 2), "plugin": ceil_desc})
+            ceilings_by_track.setdefault(tkey, []).append(
+                {"op_index": oi, "ceiling_dbfs": round(ceil_db, 2), "plugin": ceil_desc}
+            )
 
         pos_boost = _estimate_op_positive_boost_db(op, eff_plugins)
         if pos_boost > 0.0:
             boosts_by_track.setdefault(tkey, []).append(
-                {"op_index": oi, "boost_db": round(pos_boost, 2), "op": kind, "plugin": op.get("js_path") or kind, "custom_name": str(op.get("custom_name", ""))}
+                {
+                    "op_index": oi,
+                    "boost_db": round(pos_boost, 2),
+                    "op": kind,
+                    "plugin": op.get("js_path") or kind,
+                    "custom_name": str(op.get("custom_name", "")),
+                }
             )
 
         if kind == "insert_jsfx" and not bypassed:
@@ -255,17 +240,40 @@ def lint_recipe(
                 pg_corr = _slider_float(sl, meta.phase_guard_slider_idx)
                 if pg_corr is not None and pg_corr > 0.005:
                     phase_guards_by_track.setdefault(tkey, []).append(
-                        {"op_index": oi, "plugin": op.get("js_path"), "min_corr": round(pg_corr, 3), "max_corr": meta.phase_guard_max_corr, "custom_name": str(op.get("custom_name", ""))}
+                        {
+                            "op_index": oi,
+                            "plugin": op.get("js_path"),
+                            "min_corr": round(pg_corr, 3),
+                            "max_corr": meta.phase_guard_max_corr,
+                            "custom_name": str(op.get("custom_name", "")),
+                        }
                     )
             guard_msg = eff_plugins.check_phase_guard(op)
             if guard_msg is not None:
-                _add("ERROR", "EXCESSIVE_PHASE_GUARD_CORR", f"Op #{oi} on {tlabel}: {guard_msg}", op_index=oi, track=tlabel, plugin=op.get("js_path"))
+                _add(
+                    "ERROR",
+                    "EXCESSIVE_PHASE_GUARD_CORR",
+                    f"Op #{oi} on {tlabel}: {guard_msg}",
+                    op_index=oi,
+                    track=tlabel,
+                    plugin=op.get("js_path"),
+                )
 
     for tkey, stages in nonlinear_by_track.items():
         tlabel = track_labels.get(tkey, str(tkey))
-        limit, code = (2, "STACKED_NONLINEAR_ON_MASTER") if tkey == 0 else (1, "STACKED_NONLINEAR_ON_BUS")
+        limit, code = (
+            (2, "STACKED_NONLINEAR_ON_MASTER") if tkey == 0 else (1, "STACKED_NONLINEAR_ON_BUS")
+        )
         if len(stages) > limit:
-            _add("ERROR", code, f"{tlabel} stacks {len(stages)} nonlinear saturators/clippers/limiters (max {limit}): " + ", ".join(s["plugin"] for s in stages), track=tlabel, count=len(stages), stages=stages)
+            _add(
+                "ERROR",
+                code,
+                f"{tlabel} stacks {len(stages)} nonlinear saturators/clippers/limiters (max {limit}): "
+                + ", ".join(s["plugin"] for s in stages),
+                track=tlabel,
+                count=len(stages),
+                stages=stages,
+            )
 
     for tkey, clist in ceilings_by_track.items():
         if tkey == 0:
@@ -278,19 +286,54 @@ def lint_recipe(
         blist = boosts_by_track.get(tkey, [])
         total_boost = round(sum(b["boost_db"] for b in blist), 2)
         if total_boost > 1.5:
-            _add("ERROR", "LOW_CEILING_WITH_POSITIVE_BOOST", f"{tlabel} has hard bus ceiling {min_c['ceiling_dbfs']:+.2f} dBFS (< -0.5 via {min_c['plugin']}) with +{total_boost:.2f} dB positive boost.", track=tlabel, min_ceiling_dbfs=min_c["ceiling_dbfs"], ceilings=low_ceils, total_positive_boost_db=total_boost, boosts=blist)
+            _add(
+                "ERROR",
+                "LOW_CEILING_WITH_POSITIVE_BOOST",
+                f"{tlabel} has hard bus ceiling {min_c['ceiling_dbfs']:+.2f} dBFS (< -0.5 via {min_c['plugin']}) with +{total_boost:.2f} dB positive boost.",
+                track=tlabel,
+                min_ceiling_dbfs=min_c["ceiling_dbfs"],
+                ceilings=low_ceils,
+                total_positive_boost_db=total_boost,
+                boosts=blist,
+            )
         else:
-            _add("WARNING", "LOW_BUS_CLIPPER_CEILING", f"{tlabel} has hard bus ceiling {min_c['ceiling_dbfs']:+.2f} dBFS (< -0.5 via {min_c['plugin']}); verify headroom.", track=tlabel, min_ceiling_dbfs=min_c["ceiling_dbfs"], ceilings=low_ceils, total_positive_boost_db=total_boost)
+            _add(
+                "WARNING",
+                "LOW_BUS_CLIPPER_CEILING",
+                f"{tlabel} has hard bus ceiling {min_c['ceiling_dbfs']:+.2f} dBFS (< -0.5 via {min_c['plugin']}); verify headroom.",
+                track=tlabel,
+                min_ceiling_dbfs=min_c["ceiling_dbfs"],
+                ceilings=low_ceils,
+                total_positive_boost_db=total_boost,
+            )
 
     for tkey, pglist in phase_guards_by_track.items():
         if len(pglist) > 1:
             tlabel = track_labels.get(tkey, str(tkey))
-            _add("ERROR", "STACKED_PHASE_GUARD", f"{tlabel} stacks {len(pglist)} Adaptive Phase-Correlation Guards: " + ", ".join(f"{p['plugin']}(min_corr={p['min_corr']})" for p in pglist), track=tlabel, count=len(pglist), guards=pglist)
+            _add(
+                "ERROR",
+                "STACKED_PHASE_GUARD",
+                f"{tlabel} stacks {len(pglist)} Adaptive Phase-Correlation Guards: "
+                + ", ".join(f"{p['plugin']}(min_corr={p['min_corr']})" for p in pglist),
+                track=tlabel,
+                count=len(pglist),
+                guards=pglist,
+            )
 
     b_sev = "ERROR" if strict_budget else "WARNING"
     for count, limit, code, label in (
-        (master_fx_count, max_master_fx, "MASTER_FX_BUDGET_EXCEEDED", "Track 0 (Master) inserts FX plugins"),
-        (wet_range_count, max_wet_ranges, "WET_RANGE_BUDGET_EXCEEDED", "Recipe uses `wet_range` FX ops"),
+        (
+            master_fx_count,
+            max_master_fx,
+            "MASTER_FX_BUDGET_EXCEEDED",
+            "Track 0 (Master) inserts FX plugins",
+        ),
+        (
+            wet_range_count,
+            max_wet_ranges,
+            "WET_RANGE_BUDGET_EXCEEDED",
+            "Recipe uses `wet_range` FX ops",
+        ),
         (len(ops), max_ops, "TOTAL_OPS_BUDGET_EXCEEDED", "Recipe total ops"),
     ):
         if count > limit:
@@ -303,7 +346,9 @@ def lint_recipe(
         slot_idx = int(t_item.get("fx_slot", 0))
         has_parmenv = bool(t_item.get("has_parmenv"))
         is_util = eff_policy.is_utility_fx(fx_name)
-        is_vol_clip_lift = "utility/volume" in fx_name.lower() and t_item.get("op") == "set_jsfx_slider"
+        is_vol_clip_lift = (
+            "utility/volume" in fx_name.lower() and t_item.get("op") == "set_jsfx_slider"
+        )
         explicit_prot = eff_policy.is_fx_protected(t_idx, slot_idx, has_parmenv=has_parmenv)
         is_violation = (
             explicit_prot
@@ -345,90 +390,23 @@ def lint_recipe(
             "total_ops": len(ops),
             "master_fx_count": master_fx_count,
             "wet_range_count": wet_range_count,
-            "bus_tracks_with_nonlinear": {track_labels.get(k, str(k)): len(v) for k, v in nonlinear_by_track.items()},
+            "bus_tracks_with_nonlinear": {
+                track_labels.get(k, str(k)): len(v) for k, v in nonlinear_by_track.items()
+            },
             "artist_fx_touches_total": len(artist_fx_touches),
             "artist_creative_fx_violations": len(creative_touches),
             "core_bus_tracks": sorted(effective_core_bus_tracks),
-            "limits": {"max_master_fx": max_master_fx, "max_wet_ranges": max_wet_ranges, "max_ops": max_ops, "min_volume_ramp_s": min_volume_ramp_s},
+            "limits": {
+                "max_master_fx": max_master_fx,
+                "max_wet_ranges": max_wet_ranges,
+                "max_ops": max_ops,
+                "min_volume_ramp_s": min_volume_ramp_s,
+            },
         },
         "errors": errors,
         "warnings": warnings,
         "artist_fx_touches": artist_fx_touches,
     }
-
-
-def audit_recipe_artist_fx_touches(
-    src_rpp: str | Path,
-    recipe_path: str | Path,
-    *,
-    policy: ProtectionPolicy | None = None,
-    plugins: PluginRegistry | None = None,
-) -> dict[str, Any]:
-    """Dry-run a patch recipe and report any pre-existing artist FX modified."""
-    src = Path(src_rpp).expanduser().resolve()
-    rpath = Path(recipe_path).expanduser().resolve()
-    recipe = json.loads(rpath.read_text(encoding="utf-8"))
-    report = apply_patch_recipe(
-        rpp_path=src,
-        out_path=rpath.with_suffix(".dryrun.rpp"),
-        recipe=recipe,
-        allow_shared=True,
-        dry_run=True,
-        quiet=True,
-        policy=policy,
-        plugins=plugins,
-    )
-    touches = report.get("artist_fx_touches", [])
-    summary_items = []
-    for t_item in touches:
-        env_tag = ""
-        if t_item.get("has_parmenv"):
-            pts = sum(int(p.get("points", 0)) for p in t_item.get("parmenvs", []))
-            env_tag = f"[PARMENV:{pts}pts]"
-        elif t_item.get("has_programenv"):
-            env_tag = "[PROGRAMENV]"
-        summary_items.append(f"T{t_item['track_idx']}#{t_item['fx_slot']}:{t_item['fx_name']}({t_item['op']}){env_tag}")
-    line = (
-        f"[artist_fx_touches] {len(touches)} pre-existing FX modified: " + ", ".join(summary_items)
-        if touches
-        else "[artist_fx_touches] 0 pre-existing artist FX modified."
-    )
-    return {"summary_line": line, "count": len(touches), "artist_fx_touches": touches}
-
-
-def load_boundaries_rpp_s(boundaries_json: str | Path | None) -> list[float] | None:
-    """Load verified hard musical boundaries (RPP seconds) from a JSON list or map file."""
-    if not boundaries_json:
-        return None
-    data = json.loads(Path(boundaries_json).expanduser().resolve().read_text(encoding="utf-8"))
-    if isinstance(data, list):
-        return [float(x) for x in data]
-    if isinstance(data, dict):
-        for key in ("hard_boundaries_rpp_s", "boundaries_rpp_s", "boundaries"):
-            vals = data.get(key)
-            if isinstance(vals, list) and vals:
-                if isinstance(vals[0], (int, float)):
-                    return [float(x) for x in vals]
-                out = []
-                for it in vals:
-                    if isinstance(it, dict):
-                        if "is_hard_boundary" in it and not it["is_hard_boundary"]:
-                            continue
-                        for tk in ("rpp_s", "time_rpp_s", "start_rpp_s"):
-                            if tk in it:
-                                out.append(float(it[tk]))
-                                break
-                if out:
-                    return out
-        out = []
-        for key in ("movements", "sections"):
-            for it in data.get(key) or []:
-                if isinstance(it, dict):
-                    for tk in ("start_rpp_s", "end_rpp_s"):
-                        if tk in it and it[tk] is not None:
-                            out.append(float(it[tk]))
-        return sorted(set(out)) if out else None
-    return None
 
 
 def lint_recipe_file(
@@ -465,9 +443,9 @@ def lint_recipe_file(
 _load_boundaries_rpp_s = load_boundaries_rpp_s
 
 __all__ = [
+    "audit_recipe_artist_fx_touches",
     "infer_core_bus_tracks",
     "lint_recipe",
-    "audit_recipe_artist_fx_touches",
-    "load_boundaries_rpp_s",
     "lint_recipe_file",
+    "load_boundaries_rpp_s",
 ]

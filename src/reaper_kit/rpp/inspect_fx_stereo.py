@@ -77,24 +77,45 @@ def inspect_fx(
         tpath = "MASTER" if tidx == 0 else tmap[tidx]["path"]
         decoded_entries.append(
             {
-                "track_idx": tidx, "track": tpath, "slot": fx["slot_idx"] + 1,
-                "plugin": fx["name"], "comment": fx.get("fx_comment", ""),
-                "wet": round(fx["wet"], 3), "wet_env": bool(fx["has_wet_env"]), "decoded": decoded,
+                "track_idx": tidx,
+                "track": tpath,
+                "slot": fx["slot_idx"] + 1,
+                "plugin": fx["name"],
+                "comment": fx.get("fx_comment", ""),
+                "wet": round(fx["wet"], 3),
+                "wet_env": bool(fx["has_wet_env"]),
+                "decoded": decoded,
             }
         )
         dec_name = str(decoded.get("decoder", "Opaque"))
         decoder_counts[dec_name] += 1
 
         if dec_name == "ReaFir" and decoded.get("pdc_ms"):
-            reafir_pdc.append({"track_idx": tidx, "track": tpath, "fft_size": decoded["fft_size"],
-                               "pdc_ms": decoded["pdc_ms"], "mode": decoded.get("mode", "")})
+            reafir_pdc.append(
+                {
+                    "track_idx": tidx,
+                    "track": tpath,
+                    "fft_size": decoded["fft_size"],
+                    "pdc_ms": decoded["pdc_ms"],
+                    "mode": decoded.get("mode", ""),
+                }
+            )
         elif dec_name == "ReaTune":
             reatune_list.append({"track_idx": tidx, "track": tpath, **decoded})
         elif dec_name == "JSFX" and "hard_clip_ceiling_db" in decoded:
-            jsfx_clippers.append({"track_idx": tidx, "track": tpath, "plugin": fx["name"],
-                                  "params": decoded.get("params", {}), "ceiling_db": decoded["hard_clip_ceiling_db"]})
+            jsfx_clippers.append(
+                {
+                    "track_idx": tidx,
+                    "track": tpath,
+                    "plugin": fx["name"],
+                    "params": decoded.get("params", {}),
+                    "ceiling_db": decoded["hard_clip_ceiling_db"],
+                }
+            )
         elif dec_name not in ("Opaque", "ReaEQ", "ReaComp", "ReaGate", "ReaXcomp", "JSFX"):
-            codec_summaries[dec_name].append({"track_idx": tidx, "track": tpath, "plugin": fx["name"], **decoded})
+            codec_summaries[dec_name].append(
+                {"track_idx": tidx, "track": tpath, "plugin": fx["name"], **decoded}
+            )
 
     return {
         "scope": scope_label,
@@ -168,32 +189,58 @@ def analyze_stereo(
                 p = decode_jsfx_named(f["js_path"] or f["name"], f["js_sliders"]).get("params", {})
                 if "stereowidth" in low:
                     cb = p.get("Center Boost (dB)", 0)
-                    mono_risks.append({
-                        "severity": "HIGH" if isinstance(cb, (int, float)) and cb <= -6 else "MED",
-                        "track_idx": tidx, "track": t["path"], "plugin": f["name"],
-                        "detail": f"Center Boost={cb} dB, Width Balance={p.get('Width Balance (%)', 0)}%",
-                    })
+                    mono_risks.append(
+                        {
+                            "severity": "HIGH"
+                            if isinstance(cb, (int, float)) and cb <= -6
+                            else "MED",
+                            "track_idx": tidx,
+                            "track": t["path"],
+                            "plugin": f["name"],
+                            "detail": f"Center Boost={cb} dB, Width Balance={p.get('Width Balance (%)', 0)}%",
+                        }
+                    )
                 elif "stereoenhancer" in low:
-                    mono_risks.append({
-                        "severity": "HIGH", "track_idx": tidx, "track": t["path"], "plugin": f["name"],
-                        "detail": f"Width High={p.get('Width High (%)', 100)}% above {p.get('Crossover (Hz)', 500)}Hz",
-                    })
-                elif "tremolo" in low and isinstance(p.get("Stereo Seperation"), (int, float)) and p["Stereo Seperation"] >= 0.5:
-                    mono_risks.append({
-                        "severity": "LOW", "track_idx": tidx, "track": t["path"], "plugin": f["name"],
-                        "detail": f"Opposite-phase stereo tremolo (sep={p['Stereo Seperation']}, amt={p.get('Amount (dB)', 0)}dB)",
-                    })
+                    mono_risks.append(
+                        {
+                            "severity": "HIGH",
+                            "track_idx": tidx,
+                            "track": t["path"],
+                            "plugin": f["name"],
+                            "detail": f"Width High={p.get('Width High (%)', 100)}% above {p.get('Crossover (Hz)', 500)}Hz",
+                        }
+                    )
+                elif (
+                    "tremolo" in low
+                    and isinstance(p.get("Stereo Seperation"), (int, float))
+                    and p["Stereo Seperation"] >= 0.5
+                ):
+                    mono_risks.append(
+                        {
+                            "severity": "LOW",
+                            "track_idx": tidx,
+                            "track": t["path"],
+                            "plugin": f["name"],
+                            "detail": f"Opposite-phase stereo tremolo (sep={p['Stereo Seperation']}, amt={p.get('Amount (dB)', 0)}dB)",
+                        }
+                    )
 
     width_envs: list[dict[str, Any]] = []
     for e in idx.get_envelopes_for_tracks(active_set, active_only=True):
         if e["env_type"] == "WIDTHENV2":
             pts = read_envelope_points(idx.rpp_path, e["byte_start"], e["byte_end"])
-            vals = [eval_env_simple(pts, st), eval_env_simple(pts, en)] + [v for t_p, v, _ in pts if st < t_p < en]
+            vals = [eval_env_simple(pts, st), eval_env_simple(pts, en)] + [
+                v for t_p, v, _ in pts if st < t_p < en
+            ]
             if vals and min(vals) < 0.95:
-                width_envs.append({
-                    "track_idx": e["track_idx"], "track": tmap[e["track_idx"]]["path"],
-                    "min_width_pct": round(min(vals) * 100.0, 1), "max_width_pct": round(max(vals) * 100.0, 1),
-                })
+                width_envs.append(
+                    {
+                        "track_idx": e["track_idx"],
+                        "track": tmap[e["track_idx"]]["path"],
+                        "min_width_pct": round(min(vals) * 100.0, 1),
+                        "max_width_pct": round(max(vals) * 100.0, 1),
+                    }
+                )
 
     low_end_mono_flags: list[dict[str, Any]] = []
     for tidx in sorted(active_set):
@@ -202,29 +249,52 @@ def analyze_stereo(
         is_low_end = ("all bass" in pl) or ("kick" in nl)
         is_drum_rev = "master drum bus" in pl and "reverb" in nl
         if is_low_end and abs(t["pan"]) >= 0.05:
-            low_end_mono_flags.append({
-                "severity": "HIGH", "track_idx": tidx, "track": t["path"],
-                "detail": f"Off-center pan={t['pan']:+.2f} ({len(items_by_track.get(tidx, []))} items)",
-            })
+            low_end_mono_flags.append(
+                {
+                    "severity": "HIGH",
+                    "track_idx": tidx,
+                    "track": t["path"],
+                    "detail": f"Off-center pan={t['pan']:+.2f} ({len(items_by_track.get(tidx, []))} items)",
+                }
+            )
         if (is_low_end or is_drum_rev) and codecs is not None:
             has_hpf = any(
-                any(b["type"] == "HPF" and b["enabled"] and b["freq_hz"] >= 60.0 for b in decode_reaeq_chunk(idx.rpp_path, f["byte_start"], f["byte_end"]))
-                for f in fx_by_track.get(tidx, []) if "reaeq" in f["name"].lower()
+                any(
+                    b["type"] == "HPF" and b["enabled"] and b["freq_hz"] >= 60.0
+                    for b in decode_reaeq_chunk(idx.rpp_path, f["byte_start"], f["byte_end"])
+                )
+                for f in fx_by_track.get(tidx, [])
+                if "reaeq" in f["name"].lower()
             )
             for f in fx_by_track.get(tidx, []):
                 dec = codecs.decode(idx.rpp_path, f)
                 if not isinstance(dec, dict):
                     continue
-                if "LowCut" in dec and float(dec.get("LowCut", 1.0)) <= 0.005 and float(dec.get("Mix", 0.0)) >= 0.1 and not has_hpf:
-                    low_end_mono_flags.append({
-                        "severity": "HIGH" if ("bass" in pl or "kick" in nl or is_drum_rev) else "MED",
-                        "track_idx": tidx, "track": t["path"],
-                        "detail": f"{f['name']} (Mix={dec.get('Mix')}, LowCut=0.0, no HPF)",
-                    })
+                if (
+                    "LowCut" in dec
+                    and float(dec.get("LowCut", 1.0)) <= 0.005
+                    and float(dec.get("Mix", 0.0)) >= 0.1
+                    and not has_hpf
+                ):
+                    low_end_mono_flags.append(
+                        {
+                            "severity": "HIGH"
+                            if ("bass" in pl or "kick" in nl or is_drum_rev)
+                            else "MED",
+                            "track_idx": tidx,
+                            "track": t["path"],
+                            "detail": f"{f['name']} (Mix={dec.get('Mix')}, LowCut=0.0, no HPF)",
+                        }
+                    )
 
     narrowed_tracks = [
-        {"track_idx": tidx, "track": tmap[tidx]["path"], "width_pct": round(tmap[tidx]["width"] * 100.0, 1)}
-        for tidx in sorted(active_set) if tmap[tidx]["width"] < 0.99
+        {
+            "track_idx": tidx,
+            "track": tmap[tidx]["path"],
+            "width_pct": round(tmap[tidx]["width"] * 100.0, 1),
+        }
+        for tidx in sorted(active_set)
+        if tmap[tidx]["width"] < 0.99
     ]
 
     pairs_map: dict[str, dict[str, dict[str, Any]]] = defaultdict(dict)
@@ -245,44 +315,68 @@ def analyze_stereo(
             issues.append(f"pan asymmetry (L={tl['pan']:+.2f}, R={tr['pan']:+.2f})")
         vol_diff = round(tl["vol_db"] - tr["vol_db"], 2)
         if abs(vol_diff) >= 1.0:
-            issues.append(f"fader delta {vol_diff:+.1f} dB (L={tl['vol_db']:+.1f}, R={tr['vol_db']:+.1f})")
+            issues.append(
+                f"fader delta {vol_diff:+.1f} dB (L={tl['vol_db']:+.1f}, R={tr['vol_db']:+.1f})"
+            )
         if tl.get("fx_enabled", 1) != tr.get("fx_enabled", 1):
-            issues.append(f"FX chain enable mismatch (L={tl.get('fx_enabled')}, R={tr.get('fx_enabled')})")
+            issues.append(
+                f"FX chain enable mismatch (L={tl.get('fx_enabled')}, R={tr.get('fx_enabled')})"
+            )
         if codecs is not None:
             for fl in fx_by_track.get(tl["idx"], []):
                 dl = codecs.decode(idx.rpp_path, fl)
                 if not isinstance(dl, dict) or "active_rig" not in dl:
                     continue
-                fr = next((f for f in fx_by_track.get(tr["idx"], []) if f["name"] == fl["name"]), None)
+                fr = next(
+                    (f for f in fx_by_track.get(tr["idx"], []) if f["name"] == fl["name"]), None
+                )
                 dr = codecs.decode(idx.rpp_path, fr) if fr else None
                 if isinstance(dr, dict):
                     if dl.get("active_rig") != dr.get("active_rig"):
                         issues.append(f"dual-rig diff ({fl['name']})")
-                    if "master_out_db" in dl and "master_out_db" in dr and abs(dl["master_out_db"] - dr["master_out_db"]) >= 1.0:
+                    if (
+                        "master_out_db" in dl
+                        and "master_out_db" in dr
+                        and abs(dl["master_out_db"] - dr["master_out_db"]) >= 1.0
+                    ):
                         od = round(dl["master_out_db"] - dr["master_out_db"], 2)
-                        issues.append(f"out_level delta {od:+.2f} dB (L={dl['master_out_db']:+.2f} vs R={dr['master_out_db']:+.2f})")
+                        issues.append(
+                            f"out_level delta {od:+.2f} dB (L={dl['master_out_db']:+.2f} vs R={dr['master_out_db']:+.2f})"
+                        )
                 break
         il, ir = len(items_by_track.get(tl["idx"], [])), len(items_by_track.get(tr["idx"], []))
         if (il > 0 or ir > 0) and abs(il - ir) >= max(2, int(0.4 * max(il, ir))):
             issues.append(f"item count imbalance (L={il}, R={ir})")
-        lr_pairs.append({
-            "left": f"#{tl['idx']} {tl['name']} (pan={tl['pan']:+.2f}, {tl['vol_db']:+.1f}dB)",
-            "right": f"#{tr['idx']} {tr['name']} (pan={tr['pan']:+.2f}, {tr['vol_db']:+.1f}dB)",
-            "parent": tmap[tl["parent_idx"]]["path"] if tl["parent_idx"] in tmap else "TOP",
-            "issues": issues,
-        })
+        lr_pairs.append(
+            {
+                "left": f"#{tl['idx']} {tl['name']} (pan={tl['pan']:+.2f}, {tl['vol_db']:+.1f}dB)",
+                "right": f"#{tr['idx']} {tr['name']} (pan={tr['pan']:+.2f}, {tr['vol_db']:+.1f}dB)",
+                "parent": tmap[tl["parent_idx"]]["path"] if tl["parent_idx"] in tmap else "TOP",
+                "issues": issues,
+            }
+        )
 
     unpaired_panned = [
-        {"track_idx": tidx, "track": tmap[tidx]["path"], "pan": round(tmap[tidx]["pan"], 2),
-         "vol_db": tmap[tidx]["vol_db"], "items": len(items_by_track[tidx])}
+        {
+            "track_idx": tidx,
+            "track": tmap[tidx]["path"],
+            "pan": round(tmap[tidx]["pan"], 2),
+            "vol_db": tmap[tidx]["vol_db"],
+            "items": len(items_by_track[tidx]),
+        }
         for tidx in sorted(active_set)
         if tidx not in paired_ids and abs(tmap[tidx]["pan"]) >= 0.25 and items_by_track.get(tidx)
     ]
     return {
-        "scope": scope, "panmode": meta.get("panmode", ""), "panlaw": meta.get("panlaw", ""),
-        "mono_collapse_risks": mono_risks, "narrowed_width_tracks": narrowed_tracks,
-        "width_envelopes": width_envs, "low_end_mono_flags": low_end_mono_flags,
-        "lr_pairs_total": len(lr_pairs), "lr_pairs_with_asymmetry": [p for p in lr_pairs if p["issues"]],
+        "scope": scope,
+        "panmode": meta.get("panmode", ""),
+        "panlaw": meta.get("panlaw", ""),
+        "mono_collapse_risks": mono_risks,
+        "narrowed_width_tracks": narrowed_tracks,
+        "width_envelopes": width_envs,
+        "low_end_mono_flags": low_end_mono_flags,
+        "lr_pairs_total": len(lr_pairs),
+        "lr_pairs_with_asymmetry": [p for p in lr_pairs if p["issues"]],
         "unpaired_panned_tracks": unpaired_panned,
     }
 
@@ -332,7 +426,11 @@ def analyze_album_matrix(
         elif ql.isdigit() and int(ql) in tmap:
             matched_ids = [int(ql)]
         else:
-            matched_ids = [t["idx"] for t in tmap.values() if ql in t["path"].lower() and not t["effective_muted"]]
+            matched_ids = [
+                t["idx"]
+                for t in tmap.values()
+                if ql in t["path"].lower() and not t["effective_muted"]
+            ]
         blast_results = []
         for tidx in matched_ids[:20]:
             aff = [s["name"] for s in songs] if tidx == 0 else track_songs.get(tidx, [])
@@ -341,17 +439,29 @@ def analyze_album_matrix(
             advice = (
                 "DANGER: Affects most/all of album — use region-scoped automation or clone bus before editing!"
                 if tier == "ALBUM-WIDE"
-                else ("CAUTION: Shared across multiple songs — automate per region or verify all listed songs."
-                      if tier == "MULTI-SONG"
-                      else ("SAFE: Exclusive to 1-2 songs — direct FX/fader edits have minimal blast radius."
-                            if tier == "SONG-EXCLUSIVE" else "UNUSED in all song regions."))
+                else (
+                    "CAUTION: Shared across multiple songs — automate per region or verify all listed songs."
+                    if tier == "MULTI-SONG"
+                    else (
+                        "SAFE: Exclusive to 1-2 songs — direct FX/fader edits have minimal blast radius."
+                        if tier == "SONG-EXCLUSIVE"
+                        else "UNUSED in all song regions."
+                    )
+                )
             )
-            blast_results.append({
-                "track_idx": tidx, "track": tpath, "safety_tier": tier,
-                "affected_song_count": len(aff), "total_songs": len(songs), "affected_songs": aff,
-                "direct_item_songs": track_direct_songs.get(tidx, []),
-                "active_fx_count": fx_counts.get(tidx, 0), "advice": advice,
-            })
+            blast_results.append(
+                {
+                    "track_idx": tidx,
+                    "track": tpath,
+                    "safety_tier": tier,
+                    "affected_song_count": len(aff),
+                    "total_songs": len(songs),
+                    "affected_songs": aff,
+                    "direct_item_songs": track_direct_songs.get(tidx, []),
+                    "active_fx_count": fx_counts.get(tidx, 0),
+                    "advice": advice,
+                }
+            )
 
     tier_counts: Counter[str] = Counter()
     bus_rows: list[dict[str, Any]] = []
@@ -359,31 +469,64 @@ def analyze_album_matrix(
         t = tmap[tidx]
         tier = _safety_tier(len(s_list), policy)
         tier_counts[tier] += 1
-        if t["depth"] <= 2 or t["isbus_type"] == 1 or (len(s_list) >= 3 and fx_counts.get(tidx, 0) > 0):
-            bus_rows.append({
-                "idx": tidx, "name": t["name"], "path": t["path"], "depth": t["depth"],
-                "song_count": len(s_list), "direct_count": len(track_direct_songs.get(tidx, [])),
-                "safety_tier": tier, "active_fx": fx_counts.get(tidx, 0), "songs": s_list,
-            })
+        if (
+            t["depth"] <= 2
+            or t["isbus_type"] == 1
+            or (len(s_list) >= 3 and fx_counts.get(tidx, 0) > 0)
+        ):
+            bus_rows.append(
+                {
+                    "idx": tidx,
+                    "name": t["name"],
+                    "path": t["path"],
+                    "depth": t["depth"],
+                    "song_count": len(s_list),
+                    "direct_count": len(track_direct_songs.get(tidx, [])),
+                    "safety_tier": tier,
+                    "active_fx": fx_counts.get(tidx, 0),
+                    "songs": s_list,
+                }
+            )
 
     bus_rows.sort(key=lambda x: (-x["song_count"], x["depth"], x["idx"]))
-    interesting_cols = [b for b in bus_rows if b["active_fx"] > 0 and 3 <= b["song_count"] <= max(3, int(len(songs) * 0.8))][:14]
+    interesting_cols = [
+        b
+        for b in bus_rows
+        if b["active_fx"] > 0 and 3 <= b["song_count"] <= max(3, int(len(songs) * 0.8))
+    ][:14]
     if len(interesting_cols) < 6:
-        interesting_cols = [b for b in bus_rows if b["active_fx"] > 0 and 2 <= b["song_count"] < len(songs)][:14]
+        interesting_cols = [
+            b for b in bus_rows if b["active_fx"] > 0 and 2 <= b["song_count"] < len(songs)
+        ][:14]
     matrix_rows = [
-        {"song": s["name"], "active_tracks": len(song_active_sets[s["name"]]),
-         "flags": [1 if col["idx"] in song_active_sets[s["name"]] else 0 for col in interesting_cols]}
+        {
+            "song": s["name"],
+            "active_tracks": len(song_active_sets[s["name"]]),
+            "flags": [
+                1 if col["idx"] in song_active_sets[s["name"]] else 0 for col in interesting_cols
+            ],
+        }
         for s in songs
     ]
     return {
-        "total_songs": len(songs), "tier_summary": dict(tier_counts),
+        "total_songs": len(songs),
+        "tier_summary": dict(tier_counts),
         "album_wide_buses": [b for b in bus_rows if b["safety_tier"] == "ALBUM-WIDE"][:25],
         "multi_song_buses": [b for b in bus_rows if b["safety_tier"] == "MULTI-SONG"][:25],
         "song_exclusive_fx_tracks": [
-            {"idx": tidx, "path": tmap[tidx]["path"], "songs": s_list, "active_fx": fx_counts.get(tidx, 0)}
+            {
+                "idx": tidx,
+                "path": tmap[tidx]["path"],
+                "songs": s_list,
+                "active_fx": fx_counts.get(tidx, 0),
+            }
             for tidx, s_list in sorted(track_songs.items())
             if _safety_tier(len(s_list), policy) == "SONG-EXCLUSIVE" and fx_counts.get(tidx, 0) >= 2
         ][:25],
-        "matrix_columns": [{"idx": c["idx"], "name": c["name"], "song_count": c["song_count"]} for c in interesting_cols],
-        "matrix_rows": matrix_rows, "blast_radius": blast_results,
+        "matrix_columns": [
+            {"idx": c["idx"], "name": c["name"], "song_count": c["song_count"]}
+            for c in interesting_cols
+        ],
+        "matrix_rows": matrix_rows,
+        "blast_radius": blast_results,
     }

@@ -24,6 +24,13 @@ jobs:
           uv pip install -e ".[render,stems,dev]"
       - name: Check CLI entrypoint
         run: .venv/bin/reaper-kit --help
+      - name: Lint and format check (ruff)
+        run: |
+          .venv/bin/ruff check src tests examples
+          .venv/bin/ruff format --check src tests examples
+      - name: Verify pure-stdlib core import
+        run: |
+          .venv/bin/python -c "import sys; B={'numpy','scipy','soundfile','pyloudnorm','numba','torch','torchaudio','demucs','transformers'}; sys.meta_path.insert(0, type('B',(),{'find_spec':lambda s,n,p=None,t=None: (_ for _ in ()).throw(ModuleNotFoundError(n)) if n.split('.')[0] in B else None})()); import reaper_kit, reaper_kit.config, reaper_kit.rpp; print('pure-stdlib OK')"
       - name: Run quickstart example
         run: .venv/bin/python examples/quickstart.py
       - name: Run boundary invariants and unit tests

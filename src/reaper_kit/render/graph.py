@@ -16,11 +16,21 @@ from reaper_kit.rpp.tokens import read_fx_b64_blocks, read_fx_b64_concat
 from .jsfx_host import parse_js_sliders
 
 _EQ_TYPE_MAP = {
-    "ls": "LowShelf", "lowshelf": "LowShelf", "low_shelf": "LowShelf",
-    "hs": "HighShelf", "highshelf": "HighShelf", "high_shelf": "HighShelf",
-    "lpf": "LPF", "lowpass": "LPF", "hpf": "HPF", "highpass": "HPF",
-    "notch": "Notch", "bandpass": "BandPass",
-    "band": "Band", "bell": "Band", "peak": "Band",
+    "ls": "LowShelf",
+    "lowshelf": "LowShelf",
+    "low_shelf": "LowShelf",
+    "hs": "HighShelf",
+    "highshelf": "HighShelf",
+    "high_shelf": "HighShelf",
+    "lpf": "LPF",
+    "lowpass": "LPF",
+    "hpf": "HPF",
+    "highpass": "HPF",
+    "notch": "Notch",
+    "bandpass": "BandPass",
+    "band": "Band",
+    "bell": "Band",
+    "peak": "Band",
 }
 
 
@@ -77,7 +87,7 @@ class Graph:
         rpp_path: str | Path,
         cache_dir: str | Path | None = None,
         track_id_map: Mapping[str, int] | None = None,
-    ) -> "Graph":
+    ) -> Graph:
         """Load a `Graph` from any `.rpp` project.
 
         `track_id_map` optionally maps track names to external/original track IDs. When omitted,
@@ -192,7 +202,7 @@ class Graph:
         }
         return g
 
-    def clone(self) -> "Graph":
+    def clone(self) -> Graph:
         g = Graph()
         g.sr, g.song_t0, g.song_len = self.sr, self.song_t0, self.song_len
         g.tracks = copy.deepcopy(self.tracks)
@@ -215,7 +225,8 @@ class Graph:
     def find_fx(self, orig_track: int, match: str, nth: int = 0) -> int:
         q = match.lower()
         hits = [
-            i for i, f in enumerate(self.fx_list(orig_track))
+            i
+            for i, f in enumerate(self.fx_list(orig_track))
             if q in f["name"].lower() or q in str(f.get("path", "")).lower()
         ]
         if len(hits) <= nth:
@@ -228,7 +239,7 @@ class Graph:
         match: str,
         sliders: dict[int, float] | list[float],
         nth: int = 0,
-    ) -> "Graph":
+    ) -> Graph:
         fx = self.fx_list(orig_track)[self.find_fx(orig_track, match, nth)]
         if fx["kind"] != "js":
             raise TypeError(f"{fx['name']} is not a JSFX")
@@ -252,12 +263,18 @@ class Graph:
         before: str | None = None,
         after: str | None = None,
         wet: float = 1.0,
-    ) -> "Graph":
+    ) -> Graph:
         fx = {
-            "name": name, "kind": "js", "path": js_path,
+            "name": name,
+            "kind": "js",
+            "path": js_path,
             "sliders": [float(v) for v in sliders],
-            "bypassed": False, "offline": False, "wet": float(wet),
-            "wet_env": None, "byp_env": None, "param_envs": {},
+            "bypassed": False,
+            "offline": False,
+            "wet": float(wet),
+            "wet_env": None,
+            "byp_env": None,
+            "param_envs": {},
         }
         lst = self.fx_list(orig_track)
         if before is not None:
@@ -275,19 +292,28 @@ class Graph:
         name: str,
         before: str | None = None,
         after: str | None = None,
-    ) -> "Graph":
+    ) -> Graph:
         full = [
             {
-                "type": b["type"], "freq_hz": float(b["freq_hz"]),
+                "type": b["type"],
+                "freq_hz": float(b["freq_hz"]),
                 "gain_db": float(b.get("gain_db", 0.0)),
-                "bw_oct": float(b.get("bw_oct", 1.0)), "enabled": True,
+                "bw_oct": float(b.get("bw_oct", 1.0)),
+                "enabled": True,
             }
             for b in bands
         ]
         fx = {
-            "name": name, "kind": "reaeq", "bands": full,
-            "inert": False, "bypassed": False, "offline": False, "wet": 1.0,
-            "wet_env": None, "byp_env": None, "param_envs": {},
+            "name": name,
+            "kind": "reaeq",
+            "bands": full,
+            "inert": False,
+            "bypassed": False,
+            "offline": False,
+            "wet": 1.0,
+            "wet_env": None,
+            "byp_env": None,
+            "param_envs": {},
         }
         lst = self.fx_list(orig_track)
         if before is not None:
@@ -298,7 +324,7 @@ class Graph:
             lst.append(fx)
         return self
 
-    def revive_inert_reaeq(self) -> "Graph":
+    def revive_inert_reaeq(self) -> Graph:
         """Mark every inert ReaEQ chunk active."""
         for lst in [self.master["fx"], *(t["fx"] for t in self.tracks.values())]:
             for fx in lst:
@@ -306,17 +332,17 @@ class Graph:
                     fx["inert"] = False
         return self
 
-    def remove_fx(self, orig_track: int, match: str, nth: int = 0) -> "Graph":
+    def remove_fx(self, orig_track: int, match: str, nth: int = 0) -> Graph:
         del self.fx_list(orig_track)[self.find_fx(orig_track, match, nth)]
         return self
 
-    def bypass_fx(self, orig_track: int, match: str, bypassed: bool = True, nth: int = 0) -> "Graph":
+    def bypass_fx(self, orig_track: int, match: str, bypassed: bool = True, nth: int = 0) -> Graph:
         fx = self.fx_list(orig_track)[self.find_fx(orig_track, match, nth)]
         fx["bypassed"] = bool(bypassed)
         fx["byp_env"] = None
         return self
 
-    def trim_track_db(self, orig_track: int, delta_db: float) -> "Graph":
+    def trim_track_db(self, orig_track: int, delta_db: float) -> Graph:
         self.tracks[self.tid(orig_track)]["vol"] *= 10.0 ** (delta_db / 20.0)
         return self
 
@@ -327,15 +353,18 @@ class Graph:
         vol_db: float = 0.0,
         mode: int = 0,
         dst_chan: int = 0,
-    ) -> "Graph":
+    ) -> Graph:
         dst = self.tid(dst_orig)
-        if dst_chan + 2 > self.tracks[dst]["nchan"]:
-            self.tracks[dst]["nchan"] = dst_chan + 2
+        self.tracks[dst]["nchan"] = max(self.tracks[dst]["nchan"], dst_chan + 2)
         self.sends.append(
             {
-                "src": self.tid(src_orig), "dst": dst,
-                "mode": int(mode), "vol": 10.0 ** (vol_db / 20.0),
-                "src_chan": 0, "dst_chan": int(dst_chan), "muted": False,
+                "src": self.tid(src_orig),
+                "dst": dst,
+                "mode": int(mode),
+                "vol": 10.0 ** (vol_db / 20.0),
+                "src_chan": 0,
+                "dst_chan": int(dst_chan),
+                "muted": False,
             }
         )
         return self
@@ -369,7 +398,7 @@ class Graph:
         *,
         nth: int = 0,
         voltype: int = 0,
-    ) -> "Graph":
+    ) -> Graph:
         fx = self.fx_list(orig_track)[self.find_fx(orig_track, match, nth=nth)]
         pidx_str = str(param_idx).strip()
         eid = self._put_env("parmenv", points, voltype)
@@ -381,7 +410,7 @@ class Graph:
             fx["param_envs"][pidx_str.split(":", 1)[0]] = eid
         return self
 
-    def apply_ops(self, ops: list[dict[str, Any]]) -> "Graph":
+    def apply_ops(self, ops: list[dict[str, Any]]) -> Graph:
         """Apply recipe-format ops to this graph in order."""
         for op in ops:
             kind = op["op"]
@@ -391,7 +420,9 @@ class Graph:
                 if op.get("bypassed"):
                     continue
                 self.insert_js(
-                    trk, str(op["js_path"]), list(op.get("sliders", [])),
+                    trk,
+                    str(op["js_path"]),
+                    list(op.get("sliders", [])),
                     str(op.get("custom_name") or op.get("name") or op["js_path"]),
                     wet=float(op.get("wet", 1.0)),
                 )
@@ -401,12 +432,15 @@ class Graph:
                     continue
                 bands = [
                     dict(b, type=_EQ_TYPE_MAP[str(b.get("type", "band")).lower()])
-                    for b in op["bands"] if b.get("enabled", True)
+                    for b in op["bands"]
+                    if b.get("enabled", True)
                 ]
                 self.insert_reaeq(trk, bands, str(op.get("custom_name") or op.get("name") or "EQ"))
                 self._attach_wet_range(self.fx_list(trk)[-1], op)
             elif kind == "insert_vol_automation":
-                eid = self._put_env("volenv", list(op.get("points") or []), int(op.get("voltype", 0)))
+                eid = self._put_env(
+                    "volenv", list(op.get("points") or []), int(op.get("voltype", 0))
+                )
                 if trk == 0:
                     self.master["volenv"] = eid
                 else:
@@ -418,8 +452,12 @@ class Graph:
                 if op.get("param_idx") is None:
                     raise ValueError("insert_parmenv requires 'param_idx'")
                 self.insert_parmenv(
-                    trk, str(fx_q), op["param_idx"], list(op.get("points") or []),
-                    nth=int(op.get("nth", 0) or 0), voltype=int(op.get("voltype", 0)),
+                    trk,
+                    str(fx_q),
+                    op["param_idx"],
+                    list(op.get("points") or []),
+                    nth=int(op.get("nth", 0) or 0),
+                    voltype=int(op.get("voltype", 0)),
                 )
             elif kind == "set_jsfx_slider":
                 self.set_sliders(trk, str(op["fx"]), {int(op["slider"]): float(op["value"])})
@@ -438,8 +476,11 @@ class Graph:
                 if int(op.get("src_chan", 0)) != 0:
                     raise NotImplementedError("add_send with src_chan != 0")
                 self.add_send(
-                    int(op["src_track"]), trk, float(op.get("vol_db", 0.0)),
-                    int(op.get("mode", 0)), int(op.get("dst_chan", 0)),
+                    int(op["src_track"]),
+                    trk,
+                    float(op.get("vol_db", 0.0)),
+                    int(op.get("mode", 0)),
+                    int(op.get("dst_chan", 0)),
                 )
             elif kind == "edit_send":
                 if op.get("muted") is not None or op.get("mode") is not None:
@@ -459,11 +500,13 @@ class Graph:
     def track_vol_db(self, orig_track: int) -> float:
         return 20.0 * math.log10(max(self.tracks[self.tid(orig_track)]["vol"], 1e-9))
 
-    def set_send_db(self, src_orig: int, dst_orig: int, vol_db: float) -> "Graph":
+    def set_send_db(self, src_orig: int, dst_orig: int, vol_db: float) -> Graph:
         s_, d_ = self.tid(src_orig), self.tid(dst_orig)
         hits = [s for s in self.sends if s["src"] == s_ and s["dst"] == d_ and not s["muted"]]
         if len(hits) != 1:
-            raise KeyError(f"Expected exactly 1 live send T{src_orig}->T{dst_orig}, found {len(hits)}")
+            raise KeyError(
+                f"Expected exactly 1 live send T{src_orig}->T{dst_orig}, found {len(hits)}"
+            )
         hits[0]["vol"] = 10.0 ** (vol_db / 20.0)
         return self
 

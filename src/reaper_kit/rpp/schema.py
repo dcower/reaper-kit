@@ -356,7 +356,7 @@ def compute_cache_db_path(
     resolved_rpp = Path(rpp_path).expanduser().resolve()
     target_dir = resolve_cache_dir(cache_dir)
     stat = resolved_rpp.stat()
-    raw_key = f"{resolved_rpp}:{stat.st_mtime_ns}:{stat.st_size}:v{version}".encode("utf-8")
+    raw_key = f"{resolved_rpp}:{stat.st_mtime_ns}:{stat.st_size}:v{version}".encode()
     digest = hashlib.sha1(raw_key).hexdigest()[:16]
     return target_dir / f"{resolved_rpp.stem}_{digest}.sqlite"
 
@@ -415,7 +415,9 @@ INSERT_SQL: dict[str, str] = {
 }
 
 
-def bulk_insert_tables(conn: sqlite3.Connection, table_rows: dict[str, list[tuple[Any, ...]]]) -> None:
+def bulk_insert_tables(
+    conn: sqlite3.Connection, table_rows: dict[str, list[tuple[Any, ...]]]
+) -> None:
     """Bulk-insert indexed rows into all RppIndex tables and commit."""
     cur = conn.cursor()
     for table, rows in table_rows.items():
@@ -432,14 +434,14 @@ def row_to_dict(row: sqlite3.Row) -> dict[str, Any]:
 __all__ = [
     "CACHE_DIR_ENV",
     "CACHE_VERSION",
+    "INSERT_SQL",
+    "SCHEMA_SQL",
     "EnvelopeRow",
     "FxRow",
-    "INSERT_SQL",
     "ItemRow",
     "MarkerRow",
     "ParamModRow",
     "RegionRow",
-    "SCHEMA_SQL",
     "SendRow",
     "TempoPointRow",
     "TrackRow",

@@ -25,10 +25,10 @@ FORBIDDEN_TOP_MODULES = frozenset(
 
 # Assemble sensitive patterns dynamically so this checker itself carries zero literal hits.
 _HOME_RE = re.compile(r"/" + r"Users/[A-Za-z0-9_.-]+")
-_LAN_IP_RE = re.compile(
-    r"\b(?:10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])|192\.168)\.\d{1,3}\.\d{1,3}\b"
+_LAN_IP_RE = re.compile(r"\b(?:10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])|192\.168)\.\d{1,3}\.\d{1,3}\b")
+_SONG_TRACK_SET_RE = re.compile(
+    r"\{\s*0\s*,\s*76\s*,\s*81\s*,\s*122\s*,\s*127\s*,\s*128\s*,\s*140\s*,\s*163\s*\}"
 )
-_SONG_TRACK_SET_RE = re.compile(r"\{\s*0\s*,\s*76\s*,\s*81\s*,\s*122\s*,\s*127\s*,\s*128\s*,\s*140\s*,\s*163\s*\}")
 _FORBIDDEN_LITERALS: tuple[tuple[str, str], ...] = (
     ("plugin_ns", "alche" + "mist/"),
     ("song_id", "lu_" + "000"),
@@ -130,11 +130,15 @@ def test_no_forbidden_or_upward_imports() -> None:
                 for alias in node.names:
                     top = alias.name.split(".")[0]
                     if top in FORBIDDEN_TOP_MODULES:
-                        violations.append(f"{path.name}:{node.lineno} forbidden import {alias.name}")
+                        violations.append(
+                            f"{path.name}:{node.lineno} forbidden import {alias.name}"
+                        )
             elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
                 top = node.module.split(".")[0]
                 if top in FORBIDDEN_TOP_MODULES:
-                    violations.append(f"{path.name}:{node.lineno} forbidden from-import {node.module}")
+                    violations.append(
+                        f"{path.name}:{node.lineno} forbidden from-import {node.module}"
+                    )
     assert not violations, "Forbidden imports found:\n" + "\n".join(violations)
 
 
@@ -184,14 +188,18 @@ def test_no_silent_exceptions() -> None:
             if isinstance(node, ast.ExceptHandler):
                 body = node.body
                 if len(body) == 1 and isinstance(body[0], ast.Pass):
-                    violations.append(f"{path.relative_to(REPO_ROOT)}:{node.lineno} silent except: pass")
+                    violations.append(
+                        f"{path.relative_to(REPO_ROOT)}:{node.lineno} silent except: pass"
+                    )
                 elif (
                     len(body) == 1
                     and isinstance(body[0], ast.Expr)
                     and isinstance(body[0].value, ast.Constant)
                     and body[0].value.value is Ellipsis
                 ):
-                    violations.append(f"{path.relative_to(REPO_ROOT)}:{node.lineno} silent except: ...")
+                    violations.append(
+                        f"{path.relative_to(REPO_ROOT)}:{node.lineno} silent except: ..."
+                    )
     assert not violations, "Silent exception handlers found:\n" + "\n".join(violations)
 
 
@@ -232,14 +240,31 @@ def test_config_contracts() -> None:
     assert cfg.policy.is_fx_protected(1, 1, has_parmenv=False) is False
     assert cfg.policy.is_utility_fx("ReaEQ (Cockos)") is True
     assert cfg.plugins.classify_phase_or_iir({"op": "insert_reaeq"})[0] is True
-    assert cfg.plugins.classify_nonlinear({"op": "insert_jsfx", "js_path": "loser/Saturation", "sliders": [10.0]})[0] is True
-    assert cfg.plugins.classify_nonlinear({"op": "insert_jsfx", "js_path": "loser/Saturation", "sliders": [0.0]})[0] is False
+    assert (
+        cfg.plugins.classify_nonlinear(
+            {"op": "insert_jsfx", "js_path": "loser/Saturation", "sliders": [10.0]}
+        )[0]
+        is True
+    )
+    assert (
+        cfg.plugins.classify_nonlinear(
+            {"op": "insert_jsfx", "js_path": "loser/Saturation", "sliders": [0.0]}
+        )[0]
+        is False
+    )
     ceil_db, _ = cfg.plugins.extract_ceiling_db(
         {"op": "insert_jsfx", "js_path": "loser/masterLimiter", "sliders": [-2.0, 0.0, 0.0, -1.0]}
     )
     assert ceil_db == -1.0
-    cfg.plugins.register(PluginMeta(js_path="custom/guard", phase_guard_slider_idx=0, phase_guard_max_corr=0.05))
-    assert cfg.plugins.check_phase_guard({"op": "insert_jsfx", "js_path": "custom/guard", "sliders": [0.2]}) is not None
+    cfg.plugins.register(
+        PluginMeta(js_path="custom/guard", phase_guard_slider_idx=0, phase_guard_max_corr=0.05)
+    )
+    assert (
+        cfg.plugins.check_phase_guard(
+            {"op": "insert_jsfx", "js_path": "custom/guard", "sliders": [0.2]}
+        )
+        is not None
+    )
     assert isinstance(cfg.codecs, ChunkCodecRegistry)
     assert cfg.codecs.names == ()
     assert cfg.resolved_cache_dir().name
@@ -260,10 +285,14 @@ def test_rpp_is_pure_stdlib() -> None:
         "        return None\n"
         "sys.meta_path.insert(0, _Blocker())\n"
         + "\n".join(f"import {t}" for t in targets)
-        + "\nprint('OK:' + ','.join(" + repr(targets) + "))\n"
+        + "\nprint('OK:' + ','.join("
+        + repr(targets)
+        + "))\n"
     )
     res = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)
-    assert res.returncode == 0, f"Pure-stdlib check failed:\nSTDOUT: {res.stdout}\nSTDERR: {res.stderr}"
+    assert res.returncode == 0, (
+        f"Pure-stdlib check failed:\nSTDOUT: {res.stdout}\nSTDERR: {res.stderr}"
+    )
 
 
 def run_all() -> int:

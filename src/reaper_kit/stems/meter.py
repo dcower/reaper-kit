@@ -50,22 +50,22 @@ def compute_mix_metrics(
     arr = _ensure_stereo(x)
     m = meter or pyln.Meter(sr)
     lufs = _safe_lufs(m, arr, sr)
-    l, r = arr[:, 0], arr[:, 1]
+    left, right = arr[:, 0], arr[:, 1]
     pk = float(np.max(np.abs(arr))) if arr.size else 0.0
     tp_db = round(20.0 * math.log10(max(pk, 1e-12)), 2)
     clips = int(np.sum(np.abs(arr) >= 0.9999)) if arr.size else 0
 
-    denom = math.sqrt(max(float(np.sum(l * l) * np.sum(r * r)), 1e-18))
-    corr_full = round(float(np.sum(l * r) / denom), 3)
-    mid = 0.5 * (l + r)
-    side = 0.5 * (l - r)
+    denom = math.sqrt(max(float(np.sum(left * left) * np.sum(right * right)), 1e-18))
+    corr_full = round(float(np.sum(left * right) / denom), 3)
+    mid = 0.5 * (left + right)
+    side = 0.5 * (left - right)
     rms_m = math.sqrt(max(float(np.mean(mid * mid)), 1e-18))
     rms_s = math.sqrt(max(float(np.mean(side * side)), 1e-18))
     ms_ratio_db = round(20.0 * math.log10(rms_s / rms_m), 2)
 
     sos = _sos_150(int(sr))
-    l_lo = signal.sosfilt(sos, l)
-    r_lo = signal.sosfilt(sos, r)
+    l_lo = signal.sosfilt(sos, left)
+    r_lo = signal.sosfilt(sos, right)
     d_lo = math.sqrt(max(float(np.sum(l_lo * l_lo) * np.sum(r_lo * r_lo)), 1e-18))
     corr_sub = round(float(np.sum(l_lo * r_lo) / d_lo), 3)
 
@@ -78,7 +78,11 @@ def compute_mix_metrics(
         slow_sq = np.convolve(sq, np.ones(k_slow) / k_slow, mode="valid")
         slow_db = 10.0 * np.log10(np.maximum(slow_sq, 1e-12))
         active = fast_db > -55.0
-        punch_db = round(float(np.percentile(fast_db[active], 95) - np.median(slow_db)), 2) if np.any(active) else 0.0
+        punch_db = (
+            round(float(np.percentile(fast_db[active], 95) - np.median(slow_db)), 2)
+            if np.any(active)
+            else 0.0
+        )
     else:
         punch_db = 0.0
 
@@ -138,7 +142,9 @@ def _sum_group(stems: Mapping[str, np.ndarray], keys: Sequence[str]) -> np.ndarr
     return acc
 
 
-def _resolve_key(stems: Mapping[str, np.ndarray], explicit: str | None, fallback_tokens: Sequence[str]) -> str | None:
+def _resolve_key(
+    stems: Mapping[str, np.ndarray], explicit: str | None, fallback_tokens: Sequence[str]
+) -> str | None:
     if explicit and explicit in stems:
         return explicit
     for k in stems:
@@ -178,7 +184,12 @@ def meter_section(
     eff_solo = _resolve_key(stems, solo_key, ("solo", "lead"))
 
     solo_vs_rhythm: float | None = None
-    if eff_solo and eff_rhythm and bus_lufs.get(eff_solo, -70.0) > -65.0 and bus_lufs.get(eff_rhythm, -70.0) > -65.0:
+    if (
+        eff_solo
+        and eff_rhythm
+        and bus_lufs.get(eff_solo, -70.0) > -65.0
+        and bus_lufs.get(eff_rhythm, -70.0) > -65.0
+    ):
         solo_vs_rhythm = round(bus_lufs[eff_solo] - bus_lufs[eff_rhythm], 2)
 
     kick_pump_rhythm = (
@@ -191,7 +202,9 @@ def meter_section(
     drifts: dict[str, float | None] = {}
     if base_stems is not None and base_mix is not None:
         base_mix_lufs = _safe_lufs(m, _ensure_stereo(base_mix), sr)
-        base_lufs: dict[str, float] = {k: _safe_lufs(m, _ensure_stereo(v), sr) for k, v in base_stems.items()}
+        base_lufs: dict[str, float] = {
+            k: _safe_lufs(m, _ensure_stereo(v), sr) for k, v in base_stems.items()
+        }
         for gname, members in groups.items():
             bsum = _sum_group(base_stems, members)
             if bsum is not None:

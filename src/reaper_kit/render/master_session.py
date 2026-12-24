@@ -128,7 +128,9 @@ class MasterSession:
             return {sid: self._eval_one_section(sid, fx_list, m_vol, g_ov)[1] for sid in target_ids}
 
         pool = self._get_pool(eff_workers)
-        futs = [pool.submit(self._eval_one_section, sid, fx_list, m_vol, g_ov) for sid in target_ids]
+        futs = [
+            pool.submit(self._eval_one_section, sid, fx_list, m_vol, g_ov) for sid in target_ids
+        ]
         out_map: dict[str, np.ndarray] = {}
         for fut in futs:
             sid, arr = fut.result()
@@ -199,7 +201,7 @@ class MasterSession:
             pool.shutdown(wait=False)
         self._sections.clear()
 
-    def __enter__(self) -> "MasterSession":
+    def __enter__(self) -> MasterSession:
         return self
 
     def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
@@ -234,13 +236,23 @@ def create_master_session(
             mve = renderer._env(g, g.master["volenv"], ctx["t_proj"])
             mve_f32 = None if mve is None else mve.astype(np.float32, copy=False)
             base_vol = float(g.master["vol"])
-            mgain = np.full(ctx["n"], base_vol, dtype=np.float32) * (mve_f32 if mve_f32 is not None else 1.0)
+            mgain = np.full(ctx["n"], base_vol, dtype=np.float32) * (
+                mve_f32 if mve_f32 is not None else 1.0
+            )
             pm_ro = np.ascontiguousarray(premaster, dtype=np.float32).copy()
             pm_ro.setflags(write=False)
             return sid, {
-                "premaster": pm_ro, "pm_hash": pm_hash, "t_proj": ctx["t_proj"], "n": ctx["n"],
-                "n_pre": n_pre, "t0_s": float(t0_s), "dur_s": float(dur_s), "pre_s": float(ctx["pre_s"]),
-                "base_master_vol": base_vol, "mve_f32": mve_f32, "mgain": mgain,
+                "premaster": pm_ro,
+                "pm_hash": pm_hash,
+                "t_proj": ctx["t_proj"],
+                "n": ctx["n"],
+                "n_pre": n_pre,
+                "t0_s": float(t0_s),
+                "dur_s": float(dur_s),
+                "pre_s": float(ctx["pre_s"]),
+                "base_master_vol": base_vol,
+                "mve_f32": mve_f32,
+                "mgain": mgain,
             }
         finally:
             ctx["pre"].clear()
@@ -256,7 +268,9 @@ def create_master_session(
     g_ref.sr, g_ref.song_t0, g_ref.song_len = int(g.sr), float(g.song_t0), float(g.song_len)
     g_ref.envs, g_ref.env_voltypes = g.envs, g.env_voltypes
     g_ref.master = {"vol": float(g.master["vol"]), "volenv": g.master.get("volenv"), "fx": []}
-    return MasterSession(renderer, g_ref, sec_map, tuple(sid for sid, _, _ in norm), float(preroll_s))
+    return MasterSession(
+        renderer, g_ref, sec_map, tuple(sid for sid, _, _ in norm), float(preroll_s)
+    )
 
 
 def build_proxy_master_graph(
@@ -275,7 +289,8 @@ def build_proxy_master_graph(
     """
     pg = g.clone()
     preserved_trims: list[dict[str, Any]] = [
-        fx for fx in pg.master["fx"]
+        fx
+        for fx in pg.master["fx"]
         if fx.get("kind") == "js"
         and fx.get("path") == "utility/volume"
         and not fx.get("bypassed")
@@ -299,7 +314,7 @@ def build_proxy_master_graph(
         "byp_env": None,
         "param_envs": {},
     }
-    pg.master["fx"] = preserved_trims + [proxy_limiter]
+    pg.master["fx"] = [*preserved_trims, proxy_limiter]
     return pg
 
 

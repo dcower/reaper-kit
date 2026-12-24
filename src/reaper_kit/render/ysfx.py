@@ -99,12 +99,16 @@ def _get_lib(lib_path: str | Path | None = None) -> ctypes.CDLL:
     global _LIB_INSTANCE, _LIB_INSTANCE_PATH
     resolved = find_ysfx_library(lib_path)
     if resolved is None:
-        hint = str(lib_path) if lib_path is not None else f"{_default_lib_name()} (set REAPER_KIT_YSFX_LIB or build native/build.sh)"
+        hint = (
+            str(lib_path)
+            if lib_path is not None
+            else f"{_default_lib_name()} (set REAPER_KIT_YSFX_LIB or build native/build.sh)"
+        )
         raise FileNotFoundError(f"libysfx_bridge not found: {hint}")
-    if _LIB_INSTANCE is not None and lib_path is None and _LIB_INSTANCE_PATH == resolved:
+    if _LIB_INSTANCE is not None and lib_path is None and resolved == _LIB_INSTANCE_PATH:
         return _LIB_INSTANCE
     with _INIT_LOCK:
-        if _LIB_INSTANCE is not None and lib_path is None and _LIB_INSTANCE_PATH == resolved:
+        if _LIB_INSTANCE is not None and lib_path is None and resolved == _LIB_INSTANCE_PATH:
             return _LIB_INSTANCE
         lib = _bind_lib_signatures(ctypes.CDLL(str(resolved)))
         if lib_path is None:
@@ -168,7 +172,11 @@ class JSFXProcessor:
         self.sr = int(sr)
         self.block_size = int(block_size)
         self._handle: int | None = None
-        imp_root = str(Path(import_root).expanduser().resolve()) if import_root is not None else str(inferred_root)
+        imp_root = (
+            str(Path(import_root).expanduser().resolve())
+            if import_root is not None
+            else str(inferred_root)
+        )
 
         # Hold _INIT_LOCK only for the very first load/compile so one-time global tables
         # initialize safely; subsequent instances compile their own isolated VM lock-free.
@@ -188,7 +196,11 @@ class JSFXProcessor:
 
         try:
             st = self.jsfx_path.stat()
-            meta_key: tuple[str, int, int] | None = (str(self.jsfx_path), int(st.st_mtime_ns), int(st.st_size))
+            meta_key: tuple[str, int, int] | None = (
+                str(self.jsfx_path),
+                int(st.st_mtime_ns),
+                int(st.st_size),
+            )
         except OSError:
             meta_key = None
 
@@ -238,7 +250,7 @@ class JSFXProcessor:
 
     @property
     def pdc_delay(self) -> int:
-        return int(round(self.pdc_delay_samples))
+        return round(self.pdc_delay_samples)
 
     def get_sliders(self) -> dict[int, float]:
         if not self._handle:
@@ -248,7 +260,7 @@ class JSFXProcessor:
             for idx in self._slider_indices
         }
 
-    def set_sliders(self, values: Sequence[float] | dict[int | str, float]) -> "JSFXProcessor":
+    def set_sliders(self, values: Sequence[float] | dict[int | str, float]) -> JSFXProcessor:
         if not self._handle:
             raise RuntimeError("JSFXProcessor is closed")
         if isinstance(values, dict):
@@ -334,7 +346,7 @@ class JSFXProcessor:
             self._lib.ysfx_bridge_destroy(handle)
             self._handle = None
 
-    def __enter__(self) -> "JSFXProcessor":
+    def __enter__(self) -> JSFXProcessor:
         return self
 
     def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
@@ -350,7 +362,9 @@ class JSFXChain:
     def __init__(self, processors: Sequence[JSFXProcessor]) -> None:
         self.processors = list(processors)
 
-    def process(self, audio_np: np.ndarray, reset: bool = False, compensate_pdc: bool = True) -> np.ndarray:
+    def process(
+        self, audio_np: np.ndarray, reset: bool = False, compensate_pdc: bool = True
+    ) -> np.ndarray:
         x = audio_np
         for proc in self.processors:
             x = proc.process(x, reset=reset, compensate_pdc=compensate_pdc)
@@ -360,7 +374,7 @@ class JSFXChain:
         for proc in self.processors:
             proc.close()
 
-    def __enter__(self) -> "JSFXChain":
+    def __enter__(self) -> JSFXChain:
         return self
 
     def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> None:

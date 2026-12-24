@@ -11,7 +11,9 @@ from typing import Any
 from .indexer import RppIndex
 from .tokens import split_rpp_tokens
 
-AUDIO_EXTS = frozenset({".wav", ".wave", ".flac", ".mp3", ".aif", ".aiff", ".ogg", ".m4a", ".wv", ".opus"})
+AUDIO_EXTS = frozenset(
+    {".wav", ".wave", ".flac", ".mp3", ".aif", ".aiff", ".ogg", ".m4a", ".wv", ".opus"}
+)
 
 _STOCK_JSFX_PREFIXES = (
     "utility/",
@@ -161,7 +163,11 @@ def analyze_bloat(
             by_family[fam]["active"] += sz
             by_family[fam]["count_act"] += 1
             st = "ACTIVE"
-        tname = "MASTER" if f["track_idx"] == 0 else tmap.get(f["track_idx"], {}).get("path", f"#{f['track_idx']}")
+        tname = (
+            "MASTER"
+            if f["track_idx"] == 0
+            else tmap.get(f["track_idx"], {}).get("path", f"#{f['track_idx']}")
+        )
         largest_fx.append(
             {
                 "track_idx": f["track_idx"],
@@ -201,7 +207,13 @@ def analyze_bloat(
         else:
             unmuted_track_bytes += sz
         track_sizes.append(
-            {"idx": t["idx"], "path": t["path"], "muted": bool(t["effective_muted"]), "mb": _mb(sz), "bytes": sz}
+            {
+                "idx": t["idx"],
+                "path": t["path"],
+                "muted": bool(t["effective_muted"]),
+                "mb": _mb(sz),
+                "bytes": sz,
+            }
         )
     track_sizes.sort(key=lambda x: -x["bytes"])
 
@@ -221,7 +233,9 @@ def analyze_bloat(
             extra_inactive_takes += tc - 1
 
     env_active_bytes = sum(max(0, e["byte_end"] - e["byte_start"]) for e in all_envs if e["active"])
-    env_inactive_bytes = sum(max(0, e["byte_end"] - e["byte_start"]) for e in all_envs if not e["active"])
+    env_inactive_bytes = sum(
+        max(0, e["byte_end"] - e["byte_start"]) for e in all_envs if not e["active"]
+    )
     env_total_points = sum(int(e["point_count"] or 0) for e in all_envs)
 
     song_slim_est: dict[str, Any] | None = None
@@ -229,7 +243,9 @@ def analyze_bloat(
         song = idx.find_song(song_query)
         st, en = song["start_s"], song["end_s"]
         active_set, _ = _compute_active_closure(idx, st, en)
-        kept_track_bytes = sum(max(0, t["byte_end"] - t["byte_start"]) for t in tracks if t["idx"] in active_set)
+        kept_track_bytes = sum(
+            max(0, t["byte_end"] - t["byte_start"]) for t in tracks if t["idx"] in active_set
+        )
         dropped_inactive_fx = sum(
             max(0, f["byte_end"] - f["byte_start"])
             for f in all_fx
@@ -239,17 +255,22 @@ def analyze_bloat(
         out_of_range_items = sum(
             max(0, it["byte_end"] - it["byte_start"])
             for it in all_items
-            if it["track_idx"] in active_set and (it["end_s"] < st - 10.0 or it["pos_s"] > en + 10.0)
+            if it["track_idx"] in active_set
+            and (it["end_s"] < st - 10.0 or it["pos_s"] > en + 10.0)
         )
         master_and_hdr = tracks[0]["byte_start"] if tracks else 0
-        est_slim = max(65536, master_and_hdr + kept_track_bytes - dropped_inactive_fx - out_of_range_items)
+        est_slim = max(
+            65536, master_and_hdr + kept_track_bytes - dropped_inactive_fx - out_of_range_items
+        )
         song_slim_est = {
             "song": song["name"],
             "kept_tracks": len(active_set),
             "stubbed_tracks": len(tracks) - len(active_set),
             "estimated_slim_mb": _mb(est_slim),
             "estimated_savings_mb": _mb(max(0, total_bytes - est_slim)),
-            "estimated_savings_pct": round(100.0 * max(0, total_bytes - est_slim) / max(total_bytes, 1), 1),
+            "estimated_savings_pct": round(
+                100.0 * max(0, total_bytes - est_slim) / max(total_bytes, 1), 1
+            ),
         }
 
     media_audit = _scan_media_dir(idx.rpp_path, all_items, tmap) if scan_media_dir else None
@@ -351,7 +372,9 @@ def _scan_media_dir(
             else:
                 disk_orphan_n += 1
                 disk_orphan_b += sz
-                orphan_samples.append({"rel_path": str(p.relative_to(rpp_dir)), "mb": _mb(sz), "bytes": sz})
+                orphan_samples.append(
+                    {"rel_path": str(p.relative_to(rpp_dir)), "mb": _mb(sz), "bytes": sz}
+                )
 
     orphan_samples.sort(key=lambda x: -x["bytes"])
     return {
@@ -364,7 +387,9 @@ def _scan_media_dir(
         "orphaned_audio_mb": _mb(disk_orphan_b),
         "reapeaks_files": peak_files_n,
         "reapeaks_mb": _mb(peak_files_b),
-        "largest_orphans": [{"rel_path": x["rel_path"], "mb": x["mb"]} for x in orphan_samples[:12]],
+        "largest_orphans": [
+            {"rel_path": x["rel_path"], "mb": x["mb"]} for x in orphan_samples[:12]
+        ],
     }
 
 
@@ -384,7 +409,11 @@ def generate_sync_manifest(
         scope = song["name"]
     else:
         active_set = {t["idx"] for t in tmap.values() if not t["effective_muted"]}
-        items = [it for it in idx.get_items_in_range(0.0, 1e9, unmuted_only=True) if it["track_idx"] in active_set]
+        items = [
+            it
+            for it in idx.get_items_in_range(0.0, 1e9, unmuted_only=True)
+            if it["track_idx"] in active_set
+        ]
         scope = "Full Project (All Unmuted Active Takes)"
 
     rel_files: dict[str, int] = {}

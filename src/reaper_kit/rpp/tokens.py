@@ -91,7 +91,11 @@ def b64_safe_decode(parts: Sequence[str] | Sequence[bytes]) -> bytes:
     """Decode base64 safely even when a truncated slice ends mid-quantum."""
     if not parts:
         return b""
-    joined = (b"".join(parts).decode("ascii", errors="ignore") if isinstance(parts[0], bytes) else "".join(parts))
+    joined = (
+        b"".join(parts).decode("ascii", errors="ignore")
+        if isinstance(parts[0], bytes)
+        else "".join(parts)
+    )
     rem = len(joined) % 4
     if rem:
         joined = joined[:-rem]
@@ -290,6 +294,10 @@ _detect_eol = detect_eol
 _decode_fx_b64_concat = decode_fx_b64_concat
 
 __all__ = [
+    "_decode_fx_b64_concat",
+    "_detect_eol",
+    "_new_guid",
+    "_split_rpp_tokens",
     "b64_safe_decode",
     "decode_fx_b64_concat",
     "detect_eol",
@@ -304,8 +312,4 @@ __all__ = [
     "splice_rpp_byte_spans",
     "split_rpp_tokens",
     "validate_rpp_balance",
-    "_decode_fx_b64_concat",
-    "_detect_eol",
-    "_new_guid",
-    "_split_rpp_tokens",
 ]

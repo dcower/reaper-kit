@@ -42,12 +42,12 @@ def _write_synthetic_project(work_dir: Path) -> Path:
         sf.write(str(wav), np.stack([mono, mono], axis=1), SR, subtype="FLOAT")
         tg, ig, kg = _guid(), _guid(), _guid()
         tracks.append(
-            f"  <TRACK {tg}\n    NAME \"{name}\"\n    VOLPAN 1 0 -1 -1 1\n    MUTESOLO 0 0 0\n"
+            f'  <TRACK {tg}\n    NAME "{name}"\n    VOLPAN 1 0 -1 -1 1\n    MUTESOLO 0 0 0\n'
             f"    IPHASE 0\n    ISBUS 0 0\n    SEL 0\n    NCHAN 2\n    FX 1\n    TRACKID {tg}\n"
             f"    MAINSEND 1 0\n    <ITEM\n      POSITION 0.0\n      LENGTH {DUR_S:.3f}\n"
             f"      LOOP 0\n      MUTE 0 0\n      IGUID {ig}\n      IID {i}\n"
-            f"      NAME \"{name}.wav\"\n      VOLPAN 1 0 1 -1\n      GUID {kg}\n"
-            f"      <SOURCE WAVE\n        FILE \"{wav}\"\n      >\n    >\n  >\n"
+            f'      NAME "{name}.wav"\n      VOLPAN 1 0 1 -1\n      GUID {kg}\n'
+            f'      <SOURCE WAVE\n        FILE "{wav}"\n      >\n    >\n  >\n'
         )
     rpp = work_dir / "demo_session.rpp"
     rpp.write_text(
@@ -70,7 +70,9 @@ def main() -> int:
             regions = idx.get_regions(songs_only=True)
             tracks = [t["name"] for t in idx.get_tracks() if t["idx"] > 0]
         recipe = {"ops": [{"op": "set_track_vol", "track": 1, "vol_db": -3.0}]}
-        report = lint_recipe(recipe, src_rpp=src_rpp, policy=ProtectionPolicy(protect_automated_fx=True))
+        report = lint_recipe(
+            recipe, src_rpp=src_rpp, policy=ProtectionPolicy(protect_automated_fx=True)
+        )
         assert report["passed"], f"lint failed: {report['errors']}"
         apply_patch_recipe(src_rpp, out_rpp, recipe)
         g = Graph.from_rpp(out_rpp)
@@ -83,7 +85,9 @@ def main() -> int:
         rms_db = 20.0 * math.log10(max(float(np.sqrt(np.mean(mix.astype(np.float64) ** 2))), 1e-12))
         print(f"regions={len(regions)} tracks={tracks}")
         print(f"lint=PASS errors={len(report['errors'])} warnings={len(report['warnings'])}")
-        print(f"patched={out_rpp.name} frames={len(mix)} peak_dbfs={peak_db:.2f} rms_dbfs={rms_db:.2f}")
+        print(
+            f"patched={out_rpp.name} frames={len(mix)} peak_dbfs={peak_db:.2f} rms_dbfs={rms_db:.2f}"
+        )
     return 0
 
 

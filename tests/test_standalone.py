@@ -119,13 +119,23 @@ def test_headless_render_nonzero_finite() -> None:
         sf.write(str(wav), np.stack([sig, sig], axis=1), sr, subtype="FLOAT")
         eq_lines = "\n".join(
             encode_reaeq_vst_lines(
-                [{"type": "band", "freq_hz": 220.0, "gain_db": 2.0, "bw_oct": 1.0, "enabled": True}],
+                [
+                    {
+                        "type": "band",
+                        "freq_hz": 220.0,
+                        "gain_db": 2.0,
+                        "bw_oct": 1.0,
+                        "enabled": True,
+                    }
+                ],
                 custom_name="Tone EQ",
                 indent="      ",
             )
         )
         comp_lines = "\n".join(
-            encode_reacomp_vst_lines(thresh_db=-18.0, ratio=2.5, custom_name="Tone Comp", indent="      ")
+            encode_reacomp_vst_lines(
+                thresh_db=-18.0, ratio=2.5, custom_name="Tone Comp", indent="      "
+            )
         )
         tg, ig, kg = _guid(), _guid(), _guid()
         rpp = work / "cockos_only.rpp"
@@ -133,15 +143,15 @@ def test_headless_render_nonzero_finite() -> None:
             f'<REAPER_PROJECT 0.1 "7.0" 1700000000\n  SAMPLERATE {sr} 1 0\n'
             f"  RENDER_RANGE 0 0.0 {dur_s:.3f} 0 0\n"
             f'  MARKER 1 0.0 "Demo" 1 0 1 R {_guid()}\n  MARKER 1 {dur_s:.3f} "" 1\n'
-            f"  <TRACK {tg}\n    NAME \"tone\"\n    VOLPAN 1 0 -1 -1 1\n    MUTESOLO 0 0 0\n"
+            f'  <TRACK {tg}\n    NAME "tone"\n    VOLPAN 1 0 -1 -1 1\n    MUTESOLO 0 0 0\n'
             f"    IPHASE 0\n    ISBUS 0 0\n    SEL 0\n    NCHAN 2\n    FX 1\n    TRACKID {tg}\n"
             f"    MAINSEND 1 0\n    <FXCHAIN\n      BYPASS 0 0 0\n{eq_lines}\n"
             f"      FLOATPOS 0 0 0 0\n      FXID {_guid()}\n"
             f"      BYPASS 0 0 0\n{comp_lines}\n"
             f"      FLOATPOS 0 0 0 0\n      FXID {_guid()}\n    >\n"
             f"    <ITEM\n      POSITION 0.0\n      LENGTH {dur_s:.3f}\n      LOOP 0\n"
-            f"      MUTE 0 0\n      IGUID {ig}\n      IID 1\n      NAME \"tone.wav\"\n"
-            f"      VOLPAN 1 0 1 -1\n      GUID {kg}\n      <SOURCE WAVE\n        FILE \"{wav}\"\n"
+            f'      MUTE 0 0\n      IGUID {ig}\n      IID 1\n      NAME "tone.wav"\n'
+            f'      VOLPAN 1 0 1 -1\n      GUID {kg}\n      <SOURCE WAVE\n        FILE "{wav}"\n'
             f"      >\n    >\n  >\n>\n",
             encoding="utf-8",
         )
@@ -158,6 +168,11 @@ def test_headless_render_nonzero_finite() -> None:
 
 
 def test_cli_help() -> None:
-    res = subprocess.run([sys.executable, "-m", "reaper_kit.cli", "--help"], capture_output=True, text=True, check=False)
+    res = subprocess.run(
+        [sys.executable, "-m", "reaper_kit.cli", "--help"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     assert res.returncode == 0
     assert "reaper-kit" in res.stdout

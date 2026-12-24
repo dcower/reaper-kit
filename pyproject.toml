@@ -54,3 +54,11 @@ reaper_kit = ["render/native/ysfx_bridge.cpp", "render/native/build.sh"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B", "UP", "SIM", "RUF"]
+ignore = ["E501"]

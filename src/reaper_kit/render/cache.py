@@ -21,7 +21,9 @@ _UNSET = object()
 
 def _sec_t0_dur(v: dict[str, Any]) -> tuple[float, float]:
     t0 = float(v["t0_s"] if "t0_s" in v else v["start_s"] if "start_s" in v else v["start"])
-    dur = float(v["dur_s"] if "dur_s" in v else v["dur"] if "dur" in v else (float(v["end_s"]) - t0))
+    dur = float(
+        v["dur_s"] if "dur_s" in v else v["dur"] if "dur" in v else (float(v["end_s"]) - t0)
+    )
     return t0, dur
 
 
@@ -65,7 +67,11 @@ class RenderCache:
         self.budget = max(0, int(cache_mb * 1024 * 1024))
         self.disk_cache_max_mb = float(disk_cache_max_mb)
         self.min_disk_cost_s = float(min_disk_cache_cost_s)
-        base_dir = Path(disk_cache_dir) if (disk_cache_dir is not None and self.disk_cache_max_mb > 0.0) else None
+        base_dir = (
+            Path(disk_cache_dir)
+            if (disk_cache_dir is not None and self.disk_cache_max_mb > 0.0)
+            else None
+        )
         self.disk_dir: Path | None = (base_dir / "v2") if base_dir is not None else None
         self._lock = threading.Lock()
         self._stats_lock = threading.Lock()
@@ -77,10 +83,20 @@ class RenderCache:
         self._pinned_stats: dict[str, tuple[int, int] | None] = {}
         self._pinned_bytes = 0
         self._stats: dict[str, int] = {
-            k: 0 for k in (
-                "ram_hits", "ram_misses", "fxp_ram_hits", "fxp_ram_misses", "fxp_ram_puts",
-                "disk_hits", "disk_misses", "disk_puts", "disk_evictions",
-                "pinned_stem_hits", "pinned_stem_misses", "io_errors",
+            k: 0
+            for k in (
+                "ram_hits",
+                "ram_misses",
+                "fxp_ram_hits",
+                "fxp_ram_misses",
+                "fxp_ram_puts",
+                "disk_hits",
+                "disk_misses",
+                "disk_puts",
+                "disk_evictions",
+                "pinned_stem_hits",
+                "pinned_stem_misses",
+                "io_errors",
             )
         }
         if base_dir is not None and self.disk_dir is not None and not self.disk_dir.exists():
@@ -89,7 +105,9 @@ class RenderCache:
     @staticmethod
     def hash_obj(obj: Any) -> str:
         """Compute deterministic 128-bit BLAKE2b hex digest for a JSON-serializable object."""
-        return hashlib.blake2b(json.dumps(obj, sort_keys=True, default=str).encode(), digest_size=16).hexdigest()
+        return hashlib.blake2b(
+            json.dumps(obj, sort_keys=True, default=str).encode(), digest_size=16
+        ).hexdigest()
 
     @staticmethod
     def _nbytes(res: dict[str, Any]) -> int:
@@ -142,22 +160,32 @@ class RenderCache:
         return self._pinned_stats.get(path, _UNSET)
 
     def pin_sections(
-        self, g: Any, sections: Any, preroll_s: float = 3.0, *, max_mb: float = 2560.0, workers: int | None = None,
+        self,
+        g: Any,
+        sections: Any,
+        preroll_s: float = 3.0,
+        *,
+        max_mb: float = 2560.0,
+        workers: int | None = None,
     ) -> dict[str, Any]:
         """Pin active stem slices for `sections` in RAM for zero disk-I/O sweeps."""
-        norm, sr, max_bytes = normalize_sections(sections), g.sr, max(0, int(float(max_mb) * 1024 * 1024))
+        norm, sr, max_bytes = (
+            normalize_sections(sections),
+            g.sr,
+            max(0, int(float(max_mb) * 1024 * 1024)),
+        )
         req_set: set[tuple[str, int, int]] = set()
         stem_paths: set[str] = set()
         for _sid, t0_s, dur_s in norm:
             pre_s = min(float(preroll_s), t0_s)
-            start, n = int(round((t0_s - pre_s) * sr)), int(round((dur_s + pre_s) * sr))
+            start, n = round((t0_s - pre_s) * sr), round((dur_s + pre_s) * sr)
             if n <= 0:
                 continue
             for tr in g.tracks.values():
                 stem = tr.get("stem")
                 if stem:
                     stem_paths.add(stem)
-                    req_set.add((stem, start + int(round((g.song_t0 - tr["stem_pos"]) * sr)), n))
+                    req_set.add((stem, start + round((g.song_t0 - tr["stem_pos"]) * sr), n))
         reqs = sorted(req_set)
         io_workers = min(8, max(1, len(reqs))) if workers is None else max(1, int(workers))
         if not reqs:
@@ -166,7 +194,10 @@ class RenderCache:
             loaded = [(r, self.load_stem_disk(r[0], r[1], r[2])) for r in reqs]
         else:
             with ThreadPoolExecutor(max_workers=io_workers) as pool:
-                loaded = [(r, fut.result()) for r, fut in [(r, pool.submit(self.load_stem_disk, *r)) for r in reqs]]
+                loaded = [
+                    (r, fut.result())
+                    for r, fut in [(r, pool.submit(self.load_stem_disk, *r)) for r in reqs]
+                ]
         new_stats: dict[str, tuple[int, int] | None] = {}
         for p in stem_paths:
             try:
@@ -196,12 +227,19 @@ class RenderCache:
                 new_spans.setdefault(path, []).append((s_start, n, arr_c))
                 cur_bytes += arr_c.nbytes
                 slices_pinned += 1
-            self._pinned_exact, self._pinned_spans, self._pinned_bytes = new_exact, new_spans, cur_bytes
+            self._pinned_exact, self._pinned_spans, self._pinned_bytes = (
+                new_exact,
+                new_spans,
+                cur_bytes,
+            )
             self._pinned_stats.update(new_stats)
         return {
-            "sections": len(norm), "slices_pinned": slices_pinned, "silent_slices": silent_slices,
+            "sections": len(norm),
+            "slices_pinned": slices_pinned,
+            "silent_slices": silent_slices,
             "total_pinned_slices": len(self._pinned_exact),
-            "pinned_mb": round(self._pinned_bytes / (1024 * 1024), 2), "truncated": truncated,
+            "pinned_mb": round(self._pinned_bytes / (1024 * 1024), 2),
+            "truncated": truncated,
         }
 
     def unpin_sections(self) -> None:
@@ -232,7 +270,11 @@ class RenderCache:
         with self._lock:
             hit = self._cache.get(k)
         is_fxp = k.startswith("fxp:")
-        self.inc_stat(("fxp_ram_hits" if is_fxp else "ram_hits") if hit is not None else ("fxp_ram_misses" if is_fxp else "ram_misses"))
+        self.inc_stat(
+            ("fxp_ram_hits" if is_fxp else "ram_hits")
+            if hit is not None
+            else ("fxp_ram_misses" if is_fxp else "ram_misses")
+        )
         return hit
 
     def put(self, k: str, res: dict[str, Any], cost_s: float) -> None:
@@ -249,7 +291,9 @@ class RenderCache:
             self._cache[k] = res
             self._cache_bytes += nb
             if self._cache_bytes > self.budget:
-                for kk, ev in sorted(self._cache.items(), key=lambda kv: kv[1]["cost"] / self._nbytes(kv[1])):
+                for kk, ev in sorted(
+                    self._cache.items(), key=lambda kv: kv[1]["cost"] / self._nbytes(kv[1])
+                ):
                     if self._cache_bytes <= self.budget:
                         break
                     if self._nbytes(ev) <= 64:
@@ -277,7 +321,11 @@ class RenderCache:
             os.utime(p, None)
         except OSError:
             self.inc_stat("io_errors")
-        out = None if (arr.ndim == 2 and arr.shape == (0, 0)) else np.ascontiguousarray(arr, dtype=np.float32)
+        out = (
+            None
+            if (arr.ndim == 2 and arr.shape == (0, 0))
+            else np.ascontiguousarray(arr, dtype=np.float32)
+        )
         cost_s = max(self.min_disk_cost_s, 0.25)
         res = {"a": out, "cost": cost_s}
         self.inc_stat("disk_hits")
@@ -285,7 +333,11 @@ class RenderCache:
         return res
 
     def disk_put(self, k: str, a: np.ndarray | None, cost_s: float) -> None:
-        if self.disk_dir is None or cost_s < self.min_disk_cost_s or not k.startswith(DISK_CACHE_PREFIXES):
+        if (
+            self.disk_dir is None
+            or cost_s < self.min_disk_cost_s
+            or not k.startswith(DISK_CACHE_PREFIXES)
+        ):
             return
         try:
             self.disk_dir.mkdir(parents=True, exist_ok=True)
@@ -296,8 +348,15 @@ class RenderCache:
                 except OSError:
                     self.inc_stat("io_errors")
                 return
-            arr = np.zeros((0, 0), dtype=np.float32) if a is None else np.ascontiguousarray(a, dtype=np.float32)
-            tmp = self.disk_dir / f".{k.replace(':', '_')}.{os.getpid()}.{threading.get_ident()}.tmp.npy"
+            arr = (
+                np.zeros((0, 0), dtype=np.float32)
+                if a is None
+                else np.ascontiguousarray(a, dtype=np.float32)
+            )
+            tmp = (
+                self.disk_dir
+                / f".{k.replace(':', '_')}.{os.getpid()}.{threading.get_ident()}.tmp.npy"
+            )
             try:
                 with open(tmp, "wb") as f:
                     np.save(f, arr, allow_pickle=False)
@@ -356,7 +415,9 @@ class RenderCache:
         hit = self.get(k)
         return hit if hit is not None else self.disk_get(k)
 
-    def put_any(self, k: str, res: dict[str, Any], cost_s: float, *, ram_cost_s: float | None = None) -> None:
+    def put_any(
+        self, k: str, res: dict[str, Any], cost_s: float, *, ram_cost_s: float | None = None
+    ) -> None:
         self.put(k, res, cost_s if ram_cost_s is None else ram_cost_s)
         self.disk_put(k, res.get("a"), cost_s)
 
@@ -372,7 +433,10 @@ class RenderCache:
             out: dict[str, Any] = dict(self._stats)
         out["ram_mb"], out["ram_entries"] = ram_mb, ram_entries
         with self._pinned_lock:
-            out["pinned_mb"], out["pinned_slices"] = round(self._pinned_bytes / (1024 * 1024), 2), len(self._pinned_exact)
+            out["pinned_mb"], out["pinned_slices"] = (
+                round(self._pinned_bytes / (1024 * 1024), 2),
+                len(self._pinned_exact),
+            )
         out["disk_dir"] = str(self.disk_dir) if self.disk_dir is not None else None
         disk_files, disk_bytes, by_prefix = 0, 0, {}
         if self.disk_dir is not None and self.disk_dir.is_dir():
@@ -387,12 +451,20 @@ class RenderCache:
                             continue
                         disk_files += 1
                         disk_bytes += sz
-                        bp = by_prefix.setdefault(entry.name.split("_", 1)[0], {"files": 0, "mb": 0.0})
+                        bp = by_prefix.setdefault(
+                            entry.name.split("_", 1)[0], {"files": 0, "mb": 0.0}
+                        )
                         bp["files"] += 1
                         bp["mb"] = round(bp["mb"] + sz / (1024 * 1024), 2)
             except OSError:
                 self.inc_stat("io_errors")
-        out.update({"disk_files": disk_files, "disk_mb": round(disk_bytes / (1024 * 1024), 2), "disk_by_prefix": by_prefix})
+        out.update(
+            {
+                "disk_files": disk_files,
+                "disk_mb": round(disk_bytes / (1024 * 1024), 2),
+                "disk_by_prefix": by_prefix,
+            }
+        )
         return out
 
 

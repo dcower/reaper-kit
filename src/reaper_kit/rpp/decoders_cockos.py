@@ -50,15 +50,29 @@ _DETECTOR_INPUTS: dict[int, str] = {
 }
 
 BODE_FREQS_HZ: tuple[float, ...] = (
-    30.0, 50.0, 80.0, 120.0, 200.0, 300.0, 500.0, 800.0,
-    1200.0, 2000.0, 3000.0, 5000.0, 7000.0, 10000.0, 14000.0, 18000.0,
+    30.0,
+    50.0,
+    80.0,
+    120.0,
+    200.0,
+    300.0,
+    500.0,
+    800.0,
+    1200.0,
+    2000.0,
+    3000.0,
+    5000.0,
+    7000.0,
+    10000.0,
+    14000.0,
+    18000.0,
 )
 
 
 def reaeq_norm_to_hz(v: float) -> float:
     """Cockos ReaEQ normalized frequency law (0..1 -> 20..24000 Hz)."""
     v_c = max(0.0, min(1.0, float(v)))
-    return round(20.0 + 23980.0 * (401.0 ** v_c - 1.0) / 400.0, 1)
+    return round(20.0 + 23980.0 * (401.0**v_c - 1.0) / 400.0, 1)
 
 
 def reaeq_norm_to_bw(v: float) -> float:
@@ -79,7 +93,9 @@ def reapitch_norm_to_st(v: float) -> float:
     return round((float(v) - 0.5) * 48.0, 2)
 
 
-def decode_reaeq_chunk(rpp_path: str | Path, byte_start: int, byte_end: int) -> list[dict[str, Any]]:
+def decode_reaeq_chunk(
+    rpp_path: str | Path, byte_start: int, byte_end: int
+) -> list[dict[str, Any]]:
     """Decode all bands from a ReaEQ VST2 binary chunk using its exact byte span."""
     blocks = read_fx_b64_blocks(rpp_path, byte_start, byte_end, max_bytes=32768)
     raw = b"".join(blocks)
@@ -128,7 +144,10 @@ def eval_reaeq_band_db(
 
     if btype == "LPF" and raw_f0 >= sr * 0.47:
         return [0.0] * len(freqs_hz)
-    if btype in ("Band", "Band(Legacy)", "Band(Alt)", "ParallelBand", "LowShelf", "HighShelf") and abs(gdb) < 1e-4:
+    if (
+        btype in ("Band", "Band(Legacy)", "Band(Alt)", "ParallelBand", "LowShelf", "HighShelf")
+        and abs(gdb) < 1e-4
+    ):
         return [0.0] * len(freqs_hz)
 
     w0 = 2.0 * math.pi * f0 / sr
@@ -214,7 +233,7 @@ def decode_reacomp_chunk(rpp_path: str | Path, byte_start: int, byte_end: int) -
             if nf >= 15:
                 v = struct.unpack_from(f"<{nf}f", blk, 8)
                 if all(-1e3 < x < 1e4 and not math.isnan(x) for x in v[:15]):
-                    det_id = int(round(v[8] * 1024))
+                    det_id = round(v[8] * 1024)
                     return {
                         "thresh_db": lin_to_db(v[0], floor_db=-120.0) if v[0] > 1e-6 else -120.0,
                         "ratio": round(1.0 + v[1] * 99.0, 2) if v[1] <= 1.0 else round(v[1], 2),
@@ -245,7 +264,9 @@ def decode_reaxcomp_chunk(rpp_path: str | Path, byte_start: int, byte_end: int) 
             for b in range(nb):
                 if pos + 56 > len(raw):
                     break
-                top_hz, gain_lin, thresh_lin, ratio, _att, _rel, _knee = struct.unpack_from("<7d", raw, pos)
+                top_hz, gain_lin, thresh_lin, ratio, _att, _rel, _knee = struct.unpack_from(
+                    "<7d", raw, pos
+                )
                 pos += 56
                 bands.append(
                     {
@@ -270,7 +291,7 @@ def decode_reagate_chunk(rpp_path: str | Path, byte_start: int, byte_end: int) -
             if nf >= 15:
                 v = struct.unpack_from(f"<{nf}f", blk, 8)
                 if 0.0 <= v[0] <= 2.0 and not math.isnan(v[0]):
-                    det_id = int(round(v[7] * 1024))
+                    det_id = round(v[7] * 1024)
                     return {
                         "thresh_db": lin_to_db(v[0], floor_db=-120.0) if v[0] > 1e-6 else -120.0,
                         "attack_ms": round(v[1] * 500.0, 2),
@@ -282,7 +303,9 @@ def decode_reagate_chunk(rpp_path: str | Path, byte_start: int, byte_end: int) -
                         "is_sidechain": det_id in (2, 4, 5),
                         "dry_db": lin_to_db(v[9], floor_db=-120.0) if v[9] > 1e-6 else -120.0,
                         "wet_db": lin_to_db(v[10], floor_db=-120.0) if v[10] > 1e-6 else -120.0,
-                        "hysteresis_db": lin_to_db(v[12], floor_db=-120.0) if v[12] > 1e-6 else -120.0,
+                        "hysteresis_db": lin_to_db(v[12], floor_db=-120.0)
+                        if v[12] > 1e-6
+                        else -120.0,
                         "invert_wet": bool(v[18] >= 0.5) if nf > 18 else False,
                     }
     return {}
@@ -294,8 +317,14 @@ def decode_reafir_chunk(rpp_path: str | Path, byte_start: int, byte_end: int) ->
     if len(raw) < 96:
         return {}
     ints = struct.unpack_from("<10i", raw, 60)
-    fft_size = next((x for x in ints if x in (128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768)), None)
-    mode_id = ints[6] if len(ints) > 6 and 0 <= ints[6] <= 4 else (ints[7] if len(ints) > 7 and 0 <= ints[7] <= 4 else None)
+    fft_size = next(
+        (x for x in ints if x in (128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768)), None
+    )
+    mode_id = (
+        ints[6]
+        if len(ints) > 6 and 0 <= ints[6] <= 4
+        else (ints[7] if len(ints) > 7 and 0 <= ints[7] <= 4 else None)
+    )
     out: dict[str, Any] = {}
     if fft_size:
         out["fft_size"] = fft_size
@@ -311,7 +340,9 @@ def decode_reatune_chunk(rpp_path: str | Path, byte_start: int, byte_end: int) -
     if len(blocks) < 2 or len(blocks[1]) < 44:
         return {}
     b = blocks[1]
-    tab, send_midi, win_ms, ref_hz, cflags, smask, att_ms, _u1, _u2, _u3, n_seg = struct.unpack_from("<11i", b, 0)
+    tab, send_midi, win_ms, ref_hz, cflags, smask, att_ms, _u1, _u2, _u3, n_seg = (
+        struct.unpack_from("<11i", b, 0)
+    )
     auto_corr = bool(cflags & 1)
     man_corr = bool(cflags & 2)
     mode = "Manual" if man_corr else ("AutoCorrect" if auto_corr else "TunerOnly")
@@ -325,12 +356,16 @@ def decode_reatune_chunk(rpp_path: str | Path, byte_start: int, byte_end: int) -
         "window_ms": win_ms,
         "ref_hz": ref_hz,
         "attack_ms": att_ms,
-        "scale_notes": "Chromatic" if (smask & 0xFFF) == 0xFFF else [REATUNE_NOTES[i] for i in range(12) if (smask >> i) & 1],
+        "scale_notes": "Chromatic"
+        if (smask & 0xFFF) == 0xFFF
+        else [REATUNE_NOTES[i] for i in range(12) if (smask >> i) & 1],
         "manual_segments": n_seg,
     }
     if pos + 60 <= len(b):
         track_pitch = struct.unpack_from("<i", b, pos)[0]
-        _a, _b, _pmode, stereo_corr, ovl_idx, _c, _non_live, _d, _e, packed = struct.unpack_from("<9iI", b, pos + 20)
+        _a, _b, _pmode, stereo_corr, ovl_idx, _c, _non_live, _d, _e, packed = struct.unpack_from(
+            "<9iI", b, pos + 20
+        )
         key_root = ((packed >> 4) & 0xF) - 1
         out.update(
             {
@@ -352,7 +387,8 @@ def decode_cockos_plugin(rpp_path: str | Path, fx: dict[str, Any]) -> dict[str, 
         active = [
             b
             for b in bands
-            if b["enabled"] and (abs(b["gain_db"]) >= 0.05 or b["type"] in ("HPF", "LPF", "Notch", "BandPass"))
+            if b["enabled"]
+            and (abs(b["gain_db"]) >= 0.05 or b["type"] in ("HPF", "LPF", "Notch", "BandPass"))
         ]
         return {"decoder": "ReaEQ", "active_bands": active, "total_bands": len(bands)}
     if "reaxcomp" in low:

@@ -54,11 +54,6 @@ def __dir__() -> list[str]:
 
 
 __all__ = [
-    "__version__",
-    "config",
-    "rpp",
-    "render",
-    "stems",
     "BlastRadiusError",
     "ChunkCodec",
     "ChunkCodecRegistry",
@@ -69,6 +64,7 @@ __all__ = [
     "ReaperKitConfig",
     "RppIndex",
     "RppPatcher",
+    "__version__",
     "analyze_album",
     "analyze_bloat",
     "analyze_routing",
@@ -77,6 +73,7 @@ __all__ = [
     "audit_song",
     "build_slim_clone",
     "build_spliced_rpp",
+    "config",
     "default_config",
     "default_jsfx_search_paths",
     "default_plugin_registry",
@@ -84,5 +81,8 @@ __all__ = [
     "lint_recipe",
     "lint_recipe_file",
     "prepare_render_clone",
+    "render",
+    "rpp",
+    "stems",
     "validate_rpp_balance",
 ]

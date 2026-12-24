@@ -26,17 +26,32 @@ def _slider_float(sliders: Sequence[Any], idx0: int, default: float | None = Non
 
 def default_jsfx_search_paths() -> tuple[Path, ...]:
     """Return cross-platform stock REAPER JSFX directories plus REAPER_EFFECTS_PATH entries."""
-    dirs = [Path(e.strip()).expanduser() for e in os.environ.get("REAPER_EFFECTS_PATH", "").split(os.pathsep) if e.strip()]
+    dirs = [
+        Path(e.strip()).expanduser()
+        for e in os.environ.get("REAPER_EFFECTS_PATH", "").split(os.pathsep)
+        if e.strip()
+    ]
     home = Path.home()
     if sys.platform == "darwin":
-        dirs += [Path("/Applications/REAPER.app/Contents/InstallFiles/Effects"), home / "Library/Application Support/REAPER/Effects"]
+        dirs += [
+            Path("/Applications/REAPER.app/Contents/InstallFiles/Effects"),
+            home / "Library/Application Support/REAPER/Effects",
+        ]
     elif sys.platform.startswith("win"):
         pf = Path(os.environ.get("PROGRAMFILES", "C:/Program Files"))
         ad = Path(os.environ.get("APPDATA", str(home / "AppData/Roaming")))
-        dirs += [pf / "REAPER (x64)/InstallData/Effects", pf / "REAPER/InstallData/Effects", ad / "REAPER/Effects"]
+        dirs += [
+            pf / "REAPER (x64)/InstallData/Effects",
+            pf / "REAPER/InstallData/Effects",
+            ad / "REAPER/Effects",
+        ]
     else:
         xdg = Path(os.environ.get("XDG_CONFIG_HOME", str(home / ".config")))
-        dirs += [xdg / "REAPER/Effects", Path("/opt/REAPER/InstallData/Effects"), Path("/usr/local/share/REAPER/Effects")]
+        dirs += [
+            xdg / "REAPER/Effects",
+            Path("/opt/REAPER/InstallData/Effects"),
+            Path("/usr/local/share/REAPER/Effects"),
+        ]
     return tuple(dirs)
 
 
@@ -57,10 +72,14 @@ class ProtectionPolicy:
 
     def is_path_protected(self, path: str | Path) -> bool:
         p = Path(path).expanduser().resolve()
-        return p.name in self.protected_filenames or any(p == q.expanduser().resolve() for q in self.protected_paths)
+        return p.name in self.protected_filenames or any(
+            p == q.expanduser().resolve() for q in self.protected_paths
+        )
 
     def is_fx_protected(self, track_idx: int, slot_idx: int, *, has_parmenv: bool = False) -> bool:
-        return (int(track_idx), int(slot_idx)) in self.protected_fx_slots or bool(self.protect_automated_fx and has_parmenv)
+        return (int(track_idx), int(slot_idx)) in self.protected_fx_slots or bool(
+            self.protect_automated_fx and has_parmenv
+        )
 
     def is_utility_fx(self, fx_name: str | None) -> bool:
         low = (fx_name or "").lower()
@@ -92,7 +111,7 @@ class JsfxSearchPath:
             self.add_dir(item[1], prefix=item[0]) if isinstance(item, tuple) else self.add_dir(item)
 
     @classmethod
-    def default(cls) -> "JsfxSearchPath":
+    def default(cls) -> JsfxSearchPath:
         return cls(default_jsfx_search_paths())
 
     def add_dir(self, path: str | Path, prefix: str = "") -> None:
@@ -100,7 +119,7 @@ class JsfxSearchPath:
         if entry not in self._entries:
             self._entries.append(entry)
 
-    def with_dir(self, path: str | Path, prefix: str = "") -> "JsfxSearchPath":
+    def with_dir(self, path: str | Path, prefix: str = "") -> JsfxSearchPath:
         entry = (prefix.strip().replace("\\", "/").strip("/").lower(), Path(path).expanduser())
         clone = JsfxSearchPath()
         clone._entries = [entry, *(e for e in self._entries if e != entry)]
@@ -142,22 +161,42 @@ class JsfxSearchPath:
             return False
 
 
-_STOCK_PHASE_OR_IIR_TOKENS = ("allpass", "hilbert", "phaser", "filters/", "bandsplitter", "bandeq", "time_adjustment")
+_STOCK_PHASE_OR_IIR_TOKENS = (
+    "allpass",
+    "hilbert",
+    "phaser",
+    "filters/",
+    "bandsplitter",
+    "bandeq",
+    "time_adjustment",
+)
 _STOCK_NONLINEAR_TOKENS = (
-    "guitar/distortion", "sstillwell/eventhorizon", "sstillwell/badbussmojo",
-    "sstillwell/exciter", "loser/waveshapingdstr", "liteon/nonlinear", "liteon/waveshapermulti",
+    "guitar/distortion",
+    "sstillwell/eventhorizon",
+    "sstillwell/badbussmojo",
+    "sstillwell/exciter",
+    "loser/waveshapingdstr",
+    "liteon/nonlinear",
+    "liteon/waveshapermulti",
 )
 
 
 def _sat_nl(sl: Sequence[float | None]) -> tuple[bool, str]:
     amt = _slider_float(sl, 0, 1.0)
-    return (amt is not None and amt > 0.0), (f"loser/Saturation({amt:g}%)" if amt is not None else "loser/Saturation")
+    return (amt is not None and amt > 0.0), (
+        f"loser/Saturation({amt:g}%)" if amt is not None else "loser/Saturation"
+    )
 
 
 def _lim_nl(name: str) -> Callable[[Sequence[float | None]], tuple[bool, str]]:
     def _pred(sl: Sequence[float | None]) -> tuple[bool, str]:
         thr, ceil_db = _slider_float(sl, 0, 0.0), _slider_float(sl, 3, _slider_float(sl, 0, 0.0))
-        return True, (f"{name}(thr={thr:g},ceil={ceil_db:g}dB)" if thr is not None and ceil_db is not None else name)
+        return True, (
+            f"{name}(thr={thr:g},ceil={ceil_db:g}dB)"
+            if thr is not None and ceil_db is not None
+            else name
+        )
+
     return _pred
 
 
@@ -183,18 +222,41 @@ class PluginRegistry:
         self.proxy_limiter_js_path = proxy_limiter_js_path
 
     @classmethod
-    def default(cls) -> "PluginRegistry":
+    def default(cls) -> PluginRegistry:
         reg = cls(proxy_limiter_js_path="loser/masterLimiter")
         for meta in (
             PluginMeta("loser/saturation", is_nonlinear=True, nonlinear_predicate=_sat_nl),
-            PluginMeta("schwa/soft_clipper", is_nonlinear=True, ceiling_slider_idx=1, positive_boost_sliders=(0,),
-                       nonlinear_predicate=lambda sl: (True, f"schwa/soft_clipper(ceil={_slider_float(sl, 1, 0.0):g}dB)")),
-            PluginMeta("loser/mga_jslimiterst", is_nonlinear=True, ceiling_slider_idx=3,
-                       nonlinear_predicate=_lim_nl("loser/MGA_JSLimiterST"), ceiling_predicate=_lim_ceil("loser/MGA_JSLimiterST")),
-            PluginMeta("loser/mga_jslimiter", is_nonlinear=True, ceiling_slider_idx=3,
-                       nonlinear_predicate=_lim_nl("loser/MGA_JSLimiter"), ceiling_predicate=_lim_ceil("loser/MGA_JSLimiter")),
-            PluginMeta("loser/masterlimiter", is_nonlinear=True, ceiling_slider_idx=3,
-                       nonlinear_predicate=_lim_nl("loser/masterLimiter"), ceiling_predicate=_lim_ceil("loser/masterLimiter")),
+            PluginMeta(
+                "schwa/soft_clipper",
+                is_nonlinear=True,
+                ceiling_slider_idx=1,
+                positive_boost_sliders=(0,),
+                nonlinear_predicate=lambda sl: (
+                    True,
+                    f"schwa/soft_clipper(ceil={_slider_float(sl, 1, 0.0):g}dB)",
+                ),
+            ),
+            PluginMeta(
+                "loser/mga_jslimiterst",
+                is_nonlinear=True,
+                ceiling_slider_idx=3,
+                nonlinear_predicate=_lim_nl("loser/MGA_JSLimiterST"),
+                ceiling_predicate=_lim_ceil("loser/MGA_JSLimiterST"),
+            ),
+            PluginMeta(
+                "loser/mga_jslimiter",
+                is_nonlinear=True,
+                ceiling_slider_idx=3,
+                nonlinear_predicate=_lim_nl("loser/MGA_JSLimiter"),
+                ceiling_predicate=_lim_ceil("loser/MGA_JSLimiter"),
+            ),
+            PluginMeta(
+                "loser/masterlimiter",
+                is_nonlinear=True,
+                ceiling_slider_idx=3,
+                nonlinear_predicate=_lim_nl("loser/masterLimiter"),
+                ceiling_predicate=_lim_ceil("loser/masterLimiter"),
+            ),
             PluginMeta("utility/volume", positive_boost_sliders=(0,)),
             PluginMeta("delay/time_adjustment", is_phase_or_iir=True),
             PluginMeta("utility/phase_adjust", is_phase_or_iir=True),
@@ -205,11 +267,13 @@ class PluginRegistry:
     def add_search_dir(self, path: str | Path, prefix: str = "") -> None:
         self.search_path.add_dir(path, prefix=prefix)
 
-    def with_search_dir(self, path: str | Path, prefix: str = "") -> "PluginRegistry":
-        clone = PluginRegistry(self.search_path.with_dir(path, prefix=prefix),
-                               phase_or_iir_tokens=self.phase_or_iir_tokens,
-                               nonlinear_tokens=self.nonlinear_tokens,
-                               proxy_limiter_js_path=self.proxy_limiter_js_path)
+    def with_search_dir(self, path: str | Path, prefix: str = "") -> PluginRegistry:
+        clone = PluginRegistry(
+            self.search_path.with_dir(path, prefix=prefix),
+            phase_or_iir_tokens=self.phase_or_iir_tokens,
+            nonlinear_tokens=self.nonlinear_tokens,
+            proxy_limiter_js_path=self.proxy_limiter_js_path,
+        )
         clone._meta = dict(self._meta)
         return clone
 
@@ -255,7 +319,11 @@ class PluginRegistry:
             return None, ""
         if meta.ceiling_predicate is not None:
             return meta.ceiling_predicate(sl)
-        return (_slider_float(sl, meta.ceiling_slider_idx), str(op.get("js_path") or jp)) if meta.ceiling_slider_idx is not None else (None, "")
+        return (
+            (_slider_float(sl, meta.ceiling_slider_idx), str(op.get("js_path") or jp))
+            if meta.ceiling_slider_idx is not None
+            else (None, "")
+        )
 
     def estimate_boost_db(self, op: Mapping[str, Any]) -> float:
         if str(op.get("op", "")) != "insert_jsfx" or bool(op.get("bypassed", False)):
@@ -265,7 +333,11 @@ class PluginRegistry:
             return 0.0
         if meta.boost_predicate is not None:
             return float(meta.boost_predicate(sl))
-        return sum(v for i in meta.positive_boost_sliders if (v := _slider_float(sl, i, 0.0)) is not None and v > 0.0)
+        return sum(
+            v
+            for i in meta.positive_boost_sliders
+            if (v := _slider_float(sl, i, 0.0)) is not None and v > 0.0
+        )
 
     def check_phase_guard(self, op: Mapping[str, Any]) -> str | None:
         if str(op.get("op", "")) != "insert_jsfx" or bool(op.get("bypassed", False)):
@@ -284,6 +356,7 @@ class ChunkCodec(Protocol):
     """Protocol for pluggable binary FX chunk decoders and noop detectors."""
 
     name: str
+
     def matches(self, fx_row: Mapping[str, Any]) -> bool: ...
     def decode(self, rpp_path: Path, byte_start: int, byte_end: int) -> dict[str, Any]: ...
     def is_noop(self, rpp_path: Path, fx_row: Mapping[str, Any]) -> bool: ...
@@ -314,7 +387,11 @@ class ChunkCodecRegistry:
 
     def decode(self, rpp_path: str | Path, fx_row: Mapping[str, Any]) -> dict[str, Any] | None:
         codec = self.find(fx_row)
-        return None if codec is None else codec.decode(Path(rpp_path), int(fx_row["byte_start"]), int(fx_row["byte_end"]))
+        return (
+            None
+            if codec is None
+            else codec.decode(Path(rpp_path), int(fx_row["byte_start"]), int(fx_row["byte_end"]))
+        )
 
     def is_noop(self, rpp_path: str | Path, fx_row: Mapping[str, Any]) -> bool:
         codec = self.find(fx_row)

@@ -34,7 +34,9 @@ def decode_js_sliders(rpp_path: str | Path, byte_start: int, byte_end: int) -> l
 
 
 @functools.lru_cache(maxsize=256)
-def _parse_jsfx_defs_cached(js_path: str, roots_key: tuple[tuple[str, str], ...]) -> dict[int, dict[str, Any]]:
+def _parse_jsfx_defs_cached(
+    js_path: str, roots_key: tuple[tuple[str, str], ...]
+) -> dict[int, dict[str, Any]]:
     sp = JsfxSearchPath([(prefix, Path(root)) for prefix, root in roots_key])
     try:
         found = sp.resolve(js_path)
@@ -99,7 +101,7 @@ def decode_jsfx_named(
             fval = float(raw_v)
             enums = meta["enums"]
             if enums:
-                ei = int(round(fval))
+                ei = round(fval)
                 val: Any = f"{ei} ({enums[ei]})" if 0 <= ei < len(enums) else round(fval, 3)
             else:
                 val = int(fval) if abs(fval - round(fval)) < 1e-6 else round(fval, 3)
@@ -130,7 +132,9 @@ class CockosChunkCodec:
         return any(tok in low for tok in self._TOKENS)
 
     def decode(self, rpp_path: Path, byte_start: int, byte_end: int) -> dict[str, Any]:
-        return decode_cockos_plugin(rpp_path, {"name": "", "byte_start": byte_start, "byte_end": byte_end})
+        return decode_cockos_plugin(
+            rpp_path, {"name": "", "byte_start": byte_start, "byte_end": byte_end}
+        )
 
     def is_noop(self, rpp_path: Path, fx_row: Mapping[str, Any]) -> bool:
         return False
@@ -152,7 +156,9 @@ def decode_plugin_deep(
     if codecs is not None:
         codec = codecs.find(fx_dict)
         if codec is not None:
-            decoded = codec.decode(Path(rpp_path), int(fx_dict["byte_start"]), int(fx_dict["byte_end"]))
+            decoded = codec.decode(
+                Path(rpp_path), int(fx_dict["byte_start"]), int(fx_dict["byte_end"])
+            )
             if decoded:
                 return decoded if "decoder" in decoded else {"decoder": codec.name, **decoded}
 
