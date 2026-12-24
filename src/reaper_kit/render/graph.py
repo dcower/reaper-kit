@@ -11,6 +11,7 @@ from typing import Any
 
 from reaper_kit.rpp.decoders_cockos import decode_reacomp_chunk, decode_reaeq_chunk
 from reaper_kit.rpp.indexer import RppIndex, read_envelope_points
+from reaper_kit.rpp.schema import EnvelopeDict, FxDict
 from reaper_kit.rpp.tokens import read_fx_b64_blocks, read_fx_b64_concat
 
 from .jsfx_host import parse_js_sliders
@@ -108,14 +109,14 @@ class Graph:
         if len(rr) >= 3:
             g.song_t0, g.song_len = float(rr[1]), float(rr[2]) - float(rr[1])
 
-        def _env_id(e: dict[str, Any]) -> str:
+        def _env_id(e: EnvelopeDict) -> str:
             eid = f"env{e['id']}"
             if eid not in g.envs:
                 g.envs[eid] = read_envelope_points(rpp_path, e["byte_start"], e["byte_end"])
                 g.env_voltypes[eid] = _read_env_voltype(rpp_path, e["byte_start"], e["byte_end"])
             return eid
 
-        fx_envs: dict[int, list[dict[str, Any]]] = {}
+        fx_envs: dict[int, list[EnvelopeDict]] = {}
         trk_envs: dict[int, dict[str, str]] = {}
         for e in envs:
             if e["fx_id"] is not None:
@@ -123,7 +124,7 @@ class Graph:
             else:
                 trk_envs.setdefault(e["track_idx"], {})[e["env_type"]] = _env_id(e)
 
-        def _build_fx(row: dict[str, Any]) -> dict[str, Any]:
+        def _build_fx(row: FxDict) -> dict[str, Any]:
             fx: dict[str, Any] = {
                 "name": row["custom_name"] or row["js_path"] or row["name"],
                 "bypassed": bool(row["bypassed"]),

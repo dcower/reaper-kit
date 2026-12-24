@@ -33,10 +33,22 @@ def build_rpp_index(conn: sqlite3.Connection, rpp_path: Path) -> None:
         "cache_version": str(CACHE_VERSION),
     }
     regions_open: dict[int, list[Any]] = {}
-    regions_rows, markers_rows, tempo_rows, sends_rows, items_rows = [], [], [], [], []
-    tracks_raw, fx_rows, env_rows, pmod_rows = [], [], [], []
+    regions_rows: list[tuple[Any, ...]] = []
+    markers_rows: list[tuple[Any, ...]] = []
+    tempo_rows: list[tuple[Any, ...]] = []
+    sends_rows: list[tuple[Any, ...]] = []
+    items_rows: list[tuple[Any, ...]] = []
+    tracks_raw: list[dict[str, Any]] = []
+    fx_rows: list[dict[str, Any]] = []
+    env_rows: list[dict[str, Any]] = []
+    pmod_rows: list[dict[str, Any]] = []
     stack: list[tuple[str, int]] = []
-    cur_track = cur_fx = cur_item = cur_env = cur_pmod = last_fx_id = None
+    cur_track: dict[str, Any] | None = None
+    cur_fx: dict[str, Any] | None = None
+    cur_item: dict[str, Any] | None = None
+    cur_env: dict[str, Any] | None = None
+    cur_pmod: dict[str, Any] | None = None
+    last_fx_id: int | None = None
     cur_track_idx = fx_id_seq = env_depth = item_source_depth = 0
     in_master_fx = in_fxchain = in_tempo_env = in_fx_comment = in_item_source = False
     cur_ts_num, cur_ts_den, cur_ts_pat, pending_bypass = 4, 4, "", (0, 0)
@@ -304,7 +316,7 @@ def build_rpp_index(conn: sqlite3.Connection, rpp_path: Path) -> None:
                         if tag == "PARMENV"
                         else tag
                     )
-                    fx_owner = (
+                    fx_owner: int | None = (
                         last_fx_id if (tag == "PARMENV" and (in_master_fx or in_fxchain)) else None
                     )
                     if fx_owner is not None and pidx and fx_rows and fx_rows[-1]["id"] == fx_owner:

@@ -91,10 +91,8 @@ def b64_safe_decode(parts: Sequence[str] | Sequence[bytes]) -> bytes:
     """Decode base64 safely even when a truncated slice ends mid-quantum."""
     if not parts:
         return b""
-    joined = (
-        b"".join(parts).decode("ascii", errors="ignore")
-        if isinstance(parts[0], bytes)
-        else "".join(parts)
+    joined = "".join(
+        p.decode("ascii", errors="ignore") if isinstance(p, bytes) else p for p in parts
     )
     rem = len(joined) % 4
     if rem:

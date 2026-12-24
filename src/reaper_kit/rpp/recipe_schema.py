@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, TypedDict
 
 SUPPORTED_RECIPE_OPS: frozenset[str] = frozenset(
     {
@@ -29,6 +29,74 @@ SUPPORTED_RECIPE_OPS: frozenset[str] = frozenset(
         "bypass_with_fade",
     }
 )
+
+
+class RecipeOpDict(TypedDict, total=False):
+    """Typed dictionary schema for a declarative patch-recipe operation."""
+
+    op: str
+    track: int | str
+    fx: int | str
+    fx_match: int | str
+    nth: int
+    vol_db: float
+    pan: float
+    inverted: bool
+    src_track: int | str
+    muted: bool
+    mode: int | str
+    src_chan: int
+    dst_chan: int
+    song: str
+    fade_ms: float
+    mute_pad_ms: float
+    bypass_pad_ms: float
+    level_db: float
+    start_s: float
+    end_s: float
+    take_vol_db: float
+    take_pan: float
+    active_windows: list[list[float]]
+    bypass_param_idx: str | int
+    wet_param_idx: str | int
+    slider: int
+    sliders: list[Any] | dict[int | str, Any]
+    value: Any
+    js_path: str
+    custom_name: str
+    bands: list[dict[str, Any]]
+    bypassed: bool
+    offline: bool
+    wet: float
+    wet_range: list[float] | tuple[float, float]
+    wet_ramp_s: float
+    num_sliders: int
+    optional: bool
+    param_idx: str | int
+    param_name: str
+    points: list[Any]
+    label: str
+    min_v: float
+    max_v: float
+    mid_v: float
+    band: int
+    freq_hz: float
+    gain_db: float
+    bw_oct: float
+    enabled: bool
+    type: str
+    thresh_db: float
+    ratio: float
+    attack_ms: float
+    release_ms: float
+    wet_db: float
+    dry_db: float
+    detector_input: str
+    env_tag: str
+    env_type: str
+    ramp_s: float
+    preserve_silence: bool
+    note: str
 
 
 @dataclass(frozen=True)
@@ -248,6 +316,7 @@ __all__ = [
     "InsertReaEqOp",
     "PatchRecipe",
     "RecipeOp",
+    "RecipeOpDict",
     "SetJsfxSlidersOp",
     "SetTrackVolOp",
     "build_reaper_cli_hint",

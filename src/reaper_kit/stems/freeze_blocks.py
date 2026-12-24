@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from ..config import ChunkCodecRegistry, ProtectionPolicy
-from ..rpp import RppIndex, RppPatcher, split_rpp_tokens
+from ..rpp import FxDict, RppIndex, RppPatcher, split_rpp_tokens
 from .fingerprint import HygieneMismatchError
 from .freeze_plan import FreezeStemTap, new_guid
 
@@ -16,7 +16,7 @@ from .freeze_plan import FreezeStemTap, new_guid
 def strip_fx_matching(
     rpp_path: str | Path,
     out_path: str | Path,
-    predicate: Callable[[dict[str, Any]], bool],
+    predicate: Callable[[FxDict], bool],
     *,
     policy: ProtectionPolicy | None = None,
     codecs: ChunkCodecRegistry | None = None,
@@ -26,7 +26,7 @@ def strip_fx_matching(
     with RppIndex(rpp_p) as idx:
         patcher = RppPatcher(rpp_p, policy=policy, codecs=codecs)
         meta, tmap = idx.get_meta(), idx.get_track_map()
-        fx_by_t: dict[int, list[dict[str, Any]]] = defaultdict(list)
+        fx_by_t: dict[int, list[FxDict]] = defaultdict(list)
         for f in idx.get_fx():
             fx_by_t[int(f["track_idx"])].append(f)
 
@@ -56,7 +56,7 @@ def strip_fx_matching(
                     if (si + 1 < len(flist) and starts[si + 1] is not None)
                     else closing_gt
                 )
-                if e_pos > s_pos:
+                if e_pos is not None and e_pos > s_pos:
                     patcher.replace_span(s_pos, e_pos, b"")
                     stripped.append(f"T{ti}#{int(fx['slot_idx']) + 1} ({fx['name']})")
         patcher.save_copy(out_path)

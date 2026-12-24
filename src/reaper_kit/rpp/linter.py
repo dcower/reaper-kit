@@ -19,6 +19,7 @@ from .linter_helpers import (
 )
 from .recipe import apply_patch_recipe, expand_recipe_ops
 from .routing import resolve_track
+from .schema import TrackDict
 
 
 def lint_recipe(
@@ -59,7 +60,7 @@ def lint_recipe(
 
     song_start_s: float | None = None
     song_end_s: float | None = None
-    tmap: dict[int, dict[str, Any]] = {}
+    tmap: dict[int, TrackDict] = {}
     all_tids: set[int] = set()
     artist_fx_touches: list[dict[str, Any]] = []
 

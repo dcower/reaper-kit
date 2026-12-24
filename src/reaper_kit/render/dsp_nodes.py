@@ -14,7 +14,7 @@ try:
     HAS_NUMBA = True
 except ImportError:
     HAS_NUMBA = False
-    njit = None  # type: ignore[assignment]
+    njit = None
 
 REACOMP_DET_MODE = 4
 REACOMP_MAKEUP_SCALE = 0.5

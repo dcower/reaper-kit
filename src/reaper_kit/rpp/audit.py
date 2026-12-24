@@ -17,6 +17,7 @@ from .routing import (
     detect_orphaned_sidechains,
     fmt_mmss,
 )
+from .schema import FxDict
 
 PHASE_HAZARD_PATTERNS = (
     ("centercanceler", "Subtracts Mid signal -> severe anti-phase / mono cancellation"),
@@ -34,12 +35,12 @@ DYNAMICS_PATTERNS = (
 )
 
 
-def _is_dynamics_fx(fx: dict[str, Any], registry: PluginRegistry) -> bool:
+def _is_dynamics_fx(fx: FxDict, registry: PluginRegistry) -> bool:
     low = (fx.get("name", "") + " " + fx.get("js_path", "")).lower()
     if any(p in low for p in DYNAMICS_PATTERNS):
         return True
     if fx.get("plugin_type") == "JS":
-        op = {
+        op: dict[str, Any] = {
             "op": "insert_jsfx",
             "js_path": fx.get("js_path") or fx.get("name", ""),
             "sliders": fx.get("js_sliders") or [],
@@ -76,7 +77,7 @@ def audit_song(
                 active_sends_by_dst[s["dst_idx"]].append(s)
         markers = idx.get_markers_in_range(0.0, 1e9)
 
-    fx_by_track: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    fx_by_track: dict[int, list[FxDict]] = defaultdict(list)
     for f in idx.get_fx():
         fx_by_track[f["track_idx"]].append(f)
     mf = analyze_mute_fade_pairs(
@@ -304,7 +305,7 @@ def generate_stem_plan(idx: RppIndex, song_query: str) -> dict[str, Any]:
     song = idx.find_song(song_query)
     tmap = idx.get_track_map()
     active_set, _, _ = active_track_closure(idx, song["start_s"], song["end_s"])
-    fx_by_track: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    fx_by_track: dict[int, list[FxDict]] = defaultdict(list)
     for f in idx.get_fx(active_only=True):
         fx_by_track[f["track_idx"]].append(f)
     rules = [

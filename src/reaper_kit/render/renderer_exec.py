@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
@@ -14,9 +14,49 @@ from .dsp_nodes import apply_reacomp, apply_reaeq_with_envs
 from .graph import Graph
 from .jsfx_host import run_js_fx_node
 
+if TYPE_CHECKING:
+    from reaper_kit.config import PluginRegistry
+
+    from .cache import RenderCache
+
 
 class _RendererExecMixin:
     """FX-node, FX-chain prefix cache, parallel wave, and batch-render helpers."""
+
+    if TYPE_CHECKING:
+        cache: RenderCache
+        registry: PluginRegistry
+        auto_block_size: int
+        min_cache_cost_s: float
+
+        def _warn(self, msg: str) -> None: ...
+        def _env(self, g: Graph, env_id: str | None, t: np.ndarray) -> np.ndarray | None: ...
+        def _fx_spec(self, ctx: dict[str, Any], fx: dict[str, Any]) -> dict[str, Any]: ...
+        def _keys(self, ctx: dict[str, Any], tid: int) -> tuple[str, str]: ...
+        def _eval_pre(
+            self, ctx: dict[str, Any], tid: int, *, store_ctx: bool = True
+        ) -> np.ndarray | None: ...
+        def _eval_post(
+            self,
+            ctx: dict[str, Any],
+            tid: int,
+            *,
+            pre_override: Any = ...,
+            store_ctx: bool = True,
+        ) -> np.ndarray | None: ...
+        def _get_pool(self) -> ThreadPoolExecutor: ...
+        @staticmethod
+        def _default_workers() -> int: ...
+        def render(
+            self,
+            g: Graph,
+            t0_s: float,
+            dur_s: float,
+            taps: tuple[int, ...] = (),
+            volatile: tuple[int, ...] | None = None,
+            return_premaster: bool = True,
+            post_fader_taps: bool = False,
+        ) -> dict[str, Any]: ...
 
     def _run_fx(
         self, g: Graph, fx: dict[str, Any], buf: np.ndarray, t: np.ndarray, where: str
@@ -289,7 +329,7 @@ class _RendererExecMixin:
             warm_to_rest = {
                 pool.submit(_run_one, idxs[0]): idxs[1:] for idxs in sec_groups.values()
             }
-            rest_futs = []
+            rest_futs: list[Any] = []
             for wf in as_completed(warm_to_rest):
                 idx, res = wf.result()
                 results[idx] = res

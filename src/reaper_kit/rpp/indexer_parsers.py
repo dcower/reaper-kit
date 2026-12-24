@@ -143,9 +143,9 @@ def _parse_item_line(item: dict[str, Any], s_bytes: bytes) -> None:
                 item["sm_pts"][-1].append((float(toks[k]), float(toks[k + 1])))
                 k += 2
         elif key == b"NAME":
-            toks = split_rpp_tokens(s_bytes.decode("utf-8", errors="replace"))
-            if len(toks) >= 2:
-                item["names"][-1] = toks[1]
+            name_toks = split_rpp_tokens(s_bytes.decode("utf-8", errors="replace"))
+            if len(name_toks) >= 2:
+                item["names"][-1] = name_toks[1]
         elif key == b"TAKE":
             for fld, val in (
                 ("types", ""),
@@ -292,7 +292,8 @@ def _build_fx_sql(
 
 
 def _compute_folder_rows(tracks_raw: list[dict[str, Any]]) -> list[tuple[Any, ...]]:
-    stack, out = [], []
+    stack: list[dict[str, Any]] = []
+    out: list[tuple[Any, ...]] = []
     for t in tracks_raw:
         path = " / ".join(
             [p["name"] or f"Track {p['idx']}" for p in stack] + [t["name"] or f"Track {t['idx']}"]

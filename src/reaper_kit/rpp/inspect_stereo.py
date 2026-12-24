@@ -11,9 +11,10 @@ from .decoders_cockos import decode_reaeq_chunk
 from .decoders_jsfx import decode_jsfx_named
 from .indexer import RppIndex, read_envelope_points
 from .routing import active_track_closure, eval_env_simple
+from .schema import FxDict, TrackDict
 
 
-def _pair_key_and_side(t: dict[str, Any]) -> tuple[str, str] | None:
+def _pair_key_and_side(t: TrackDict) -> tuple[str, str] | None:
     """Detect L/R paired track names within the same parent folder."""
     nm = t["name"].strip()
     parent = t["parent_idx"]
@@ -56,7 +57,7 @@ def analyze_stereo(
                 items_by_track[it["track_idx"]].append(it)
         scope = "Full Album (All Unmuted Tracks)"
 
-    fx_by_track: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    fx_by_track: dict[int, list[FxDict]] = defaultdict(list)
     for f in idx.get_fx(active_only=True):
         if f["track_idx"] in active_set:
             fx_by_track[f["track_idx"]].append(f)
@@ -178,7 +179,7 @@ def analyze_stereo(
         if tmap[tidx]["width"] < 0.99
     ]
 
-    pairs_map: dict[str, dict[str, dict[str, Any]]] = defaultdict(dict)
+    pairs_map: dict[str, dict[str, TrackDict]] = defaultdict(dict)
     paired_ids: set[int] = set()
     for tidx in sorted(active_set):
         res = _pair_key_and_side(tmap[tidx])

@@ -157,7 +157,9 @@ def run_jsfx_automated(
     resolved = resolve_jsfx(js_path, registry=registry, search_path=sp)
     proc = JSFXProcessor(resolved, sr=sr, block_size=blk, lib_path=lib_path, search_path=sp)
     try:
-        sl_dict: dict[int, float] = {i: float(v) for i, v in enumerate(sliders) if v is not None}
+        sl_dict: dict[int | str, float] = {
+            i: float(v) for i, v in enumerate(sliders) if v is not None
+        }
         for pidx, arr in param_trajs.items():
             sl_dict[int(pidx)] = float(arr[0])
         proc.set_sliders(sl_dict)

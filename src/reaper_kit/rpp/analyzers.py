@@ -23,6 +23,7 @@ from .routing import (
     eval_env_simple,
     fmt_mmss,
 )
+from .schema import EnvelopeDict, FxDict
 
 
 def analyze_album(idx: RppIndex) -> dict[str, Any]:
@@ -49,7 +50,7 @@ def analyze_album(idx: RppIndex) -> dict[str, Any]:
             elif e["env_type"] in ("VOLENV2", "VOLENV"):
                 vol_pts[e["track_idx"]] = pts
 
-    song_rows = []
+    song_rows: list[dict[str, Any]] = []
     for r in songs:
         st, en, dur = r["start_s"], r["end_s"], r["duration_s"]
         active_set, items_by_track, _ = active_track_closure(idx, st, en)
@@ -176,10 +177,10 @@ def analyze_song(idx: RppIndex, song_query: str) -> dict[str, Any]:
     st, en = song["start_s"], song["end_s"]
     tmap = idx.get_track_map()
     active_set, items_by_track, active_sends_by_dst = active_track_closure(idx, st, en)
-    fx_by_track: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    fx_by_track: dict[int, list[FxDict]] = defaultdict(list)
     for fx in idx.get_fx():
         fx_by_track[fx["track_idx"]].append(fx)
-    envs_by_track: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    envs_by_track: dict[int, list[EnvelopeDict]] = defaultdict(list)
     for e in idx.get_envelopes_in_range(st, en):
         envs_by_track[e["track_idx"]].append(e)
 

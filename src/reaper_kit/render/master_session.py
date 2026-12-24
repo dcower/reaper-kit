@@ -11,6 +11,8 @@ from typing import Any
 import numpy as np
 from scipy import signal
 
+from reaper_kit.rpp.schema import RenderFxDict
+
 from .graph import Graph
 
 DEFAULT_PROXY_LIMITER_JS = "loser/masterLimiter"
@@ -70,7 +72,7 @@ class MasterSession:
     def _eval_one_section(
         self,
         sid: str,
-        fx_list: list[dict[str, Any]],
+        fx_list: list[RenderFxDict],
         master_vol: float | None = None,
         graph_override: Graph | None = None,
     ) -> tuple[str, np.ndarray]:
@@ -102,7 +104,7 @@ class MasterSession:
 
     def render_master_only(
         self,
-        master_fx_list: list[dict[str, Any]] | Graph,
+        master_fx_list: list[RenderFxDict] | Graph,
         sec_ids: list[str] | tuple[str, ...] | None = None,
         workers: int = 12,
         *,
@@ -139,7 +141,7 @@ class MasterSession:
 
     def render_master_batch(
         self,
-        master_fx_lists: list[list[dict[str, Any]] | Graph],
+        master_fx_lists: list[list[RenderFxDict] | Graph],
         sec_ids: list[str] | tuple[str, ...] | None = None,
         workers: int = 12,
     ) -> list[dict[str, np.ndarray]]:
@@ -150,7 +152,7 @@ class MasterSession:
         if not target_ids:
             return [{} for _ in master_fx_lists]
 
-        parsed: list[tuple[list[dict[str, Any]], float | None, Graph | None]] = []
+        parsed: list[tuple[list[RenderFxDict], float | None, Graph | None]] = []
         for item in master_fx_lists:
             if isinstance(item, Graph):
                 parsed.append((item.master["fx"], float(item.master["vol"]), item))
@@ -181,7 +183,7 @@ class MasterSession:
                 results[ci][sid] = arr
         else:
             warm_futs = {pool.submit(_task, 0, sid): sid for sid in target_ids}
-            rest_futs = []
+            rest_futs: list[Any] = []
             for wf in as_completed(warm_futs):
                 ci, sid, arr = wf.result()
                 results[ci][sid] = arr
@@ -287,7 +289,7 @@ def build_proxy_master_graph(
     Defaults to REAPER stock `loser/masterLimiter` when `js_path` is omitted.
     """
     pg = g.clone()
-    preserved_trims: list[dict[str, Any]] = [
+    preserved_trims: list[RenderFxDict] = [
         fx
         for fx in pg.master["fx"]
         if fx.get("kind") == "js"
@@ -301,7 +303,7 @@ def build_proxy_master_graph(
         if sliders is not None
         else [float(drive_db), 0.0, 0.0, float(ceiling_dbtp)]
     )
-    proxy_limiter: dict[str, Any] = {
+    proxy_limiter: RenderFxDict = {
         "name": name or f"Proxy Master Limiter ({limiter_path})",
         "kind": "js",
         "path": limiter_path,

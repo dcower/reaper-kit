@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from ..config import JsfxSearchPath
 from .blocks import (
     RENDER_CFG_WAV24,
     RENDER_CFG_WAV32,
@@ -31,6 +33,35 @@ def _indent_of(raw: bytes) -> bytes:
 
 class _RppPatcherOpsMixin:
     """High-level envelope, fade, render-setup, and media-remap edits for RppPatcher."""
+
+    if TYPE_CHECKING:
+        src_path: Path
+        eol: str
+        eol_bytes: bytes
+        search_path: JsfxSearchPath | None
+
+        def insert_at(self, byte_offset: int, payload: bytes) -> None: ...
+        def replace_span(self, byte_start: int, byte_end: int, replacement: bytes) -> None: ...
+        def _read_span(self, byte_start: int, byte_end: int) -> bytes: ...
+        def insert_track_envelope(
+            self, track_byte_start: int, track_byte_end: int, env_bytes: bytes
+        ) -> None: ...
+        def insert_parmenv(
+            self,
+            fx_byte_end: int,
+            param_idx_str: str,
+            points: Sequence[tuple[float, float, int]],
+            *,
+            label: str = "",
+            min_v: float = 0.0,
+            max_v: float = 1.0,
+            mid_v: float = 0.5,
+            indent: str = "    ",
+            existing_env: dict[str, Any] | None = None,
+        ) -> None: ...
+        def set_track_selection(
+            self, track_byte_start: int, track_byte_end: int, selected: bool
+        ) -> None: ...
 
     def edit_envelope_region(
         self,
@@ -256,9 +287,12 @@ class _RppPatcherOpsMixin:
             byp_pts,
             label=f"Bypass / {fx['name']}",
             indent=indent,
-            existing_env=next(
-                (e for e in fx_envs if (e["param_idx"] or "").endswith(":bypass")), None
-            ),
+            existing_env=dict(ex)
+            if (
+                ex := next((e for e in fx_envs if (e["param_idx"] or "").endswith(":bypass")), None)
+            )
+            is not None
+            else None,
         )
         self.insert_parmenv(
             fx["byte_end"],
@@ -266,9 +300,10 @@ class _RppPatcherOpsMixin:
             wet_pts,
             label=f"Wet / {fx['name']}",
             indent=indent,
-            existing_env=next(
-                (e for e in fx_envs if (e["param_idx"] or "").endswith(":wet")), None
-            ),
+            existing_env=dict(ex_w)
+            if (ex_w := next((e for e in fx_envs if (e["param_idx"] or "").endswith(":wet")), None))
+            is not None
+            else None,
         )
         return {
             "fx": f"#{fx['slot_idx'] + 1} {fx['name']}",

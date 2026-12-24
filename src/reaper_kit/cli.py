@@ -309,7 +309,7 @@ def _cmd_render(args: argparse.Namespace) -> int:
     from .render import Graph, Renderer
 
     reg = _build_registry(args.jsfx_dir)
-    g = Graph.from_rpp(args.rpp, registry=reg)
+    g = Graph.from_rpp(args.rpp)
     ren = Renderer(registry=reg, cache_mb=args.cache_mb)
     try:
         mix = ren.render(g, t0_s=args.start, dur_s=args.dur)["mix"]

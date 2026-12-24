@@ -440,7 +440,8 @@ class RenderCache:
                 len(self._pinned_exact),
             )
         out["disk_dir"] = str(self.disk_dir) if self.disk_dir is not None else None
-        disk_files, disk_bytes, by_prefix = 0, 0, {}
+        disk_files = disk_bytes = 0
+        by_prefix: dict[str, dict[str, Any]] = {}
         if self.disk_dir is not None and self.disk_dir.is_dir():
             try:
                 with os.scandir(self.disk_dir) as it:

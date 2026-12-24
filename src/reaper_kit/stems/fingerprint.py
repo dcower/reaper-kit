@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from ..config import PluginRegistry
-from ..rpp import RppIndex, read_envelope_points
+from ..rpp import EnvelopeDict, FxDict, ItemDict, RppIndex, SendDict, read_envelope_points
 from .freeze_plan import AutoDagPartitionStrategy, FreezePlan, PartitionStrategy, slugify
 
 REASON_LABELS: dict[str, str] = {
@@ -127,10 +127,10 @@ def compute_stem_fingerprints(
             idx.get_all_envelopes(active_only=False),
         )
 
-    sends_by_dst: dict[int, list[dict[str, Any]]] = {}
-    fx_by_track: dict[int, list[dict[str, Any]]] = {}
-    items_by_track: dict[int, list[dict[str, Any]]] = {}
-    envs_by_track: dict[int, list[dict[str, Any]]] = {}
+    sends_by_dst: dict[int, list[SendDict]] = {}
+    fx_by_track: dict[int, list[FxDict]] = {}
+    items_by_track: dict[int, list[ItemDict]] = {}
+    envs_by_track: dict[int, list[EnvelopeDict]] = {}
     for s in all_sends:
         sends_by_dst.setdefault(int(s["dst_idx"]), []).append(s)
     for f in all_fx:

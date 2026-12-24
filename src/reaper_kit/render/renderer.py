@@ -12,6 +12,7 @@ from typing import Any
 import numpy as np
 
 from reaper_kit.config import PluginRegistry
+from reaper_kit.rpp.schema import RenderSendDict
 
 from .cache import DEFAULT_DISK_CACHE_DIR, RenderCache, normalize_sections
 from .dsp_nodes import eval_envelope
@@ -52,7 +53,7 @@ class Renderer(_RendererExecMixin):
         self.registry = registry if registry is not None else PluginRegistry.default()
         self.cache = RenderCache(
             cache_mb=cache_mb,
-            disk_cache_dir=disk_cache_dir,
+            disk_cache_dir=os.fspath(disk_cache_dir) if disk_cache_dir is not None else None,
             disk_cache_max_mb=disk_cache_max_mb,
             min_disk_cache_cost_s=min_disk_cache_cost_s,
         )
@@ -130,7 +131,7 @@ class Renderer(_RendererExecMixin):
         pinned_st = self.cache.pinned_stat(path)
         if pinned_st is not _UNSET:
             memo[path] = pinned_st
-            return pinned_st  # type: ignore[return-value]
+            return pinned_st
         try:
             st = os.stat(path)
             val: tuple[int, int] | None = (int(st.st_mtime_ns), int(st.st_size))
@@ -174,10 +175,10 @@ class Renderer(_RendererExecMixin):
         children: dict[int, list[int]] = {}
         for tid, tr in g.tracks.items():
             children.setdefault(tr["parent"], []).append(tid)
-        recvs: dict[int, list[dict[str, Any]]] = {}
+        recvs: dict[int, list[RenderSendDict]] = {}
         for s in g.sends:
             if not s["muted"]:
-                recvs.setdefault(s["dst"], []).append(s)
+                recvs.setdefault(s["dst"], []).append(s)  # type: ignore[arg-type]
         region: set[int] = set()
         stack = [g.tid(o) for o in (self.volatile if volatile is None else volatile) if o != 0]
         while stack:

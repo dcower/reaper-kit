@@ -12,6 +12,7 @@ from .decoders_jsfx import decode_jsfx_named
 from .indexer import RppIndex, read_envelope_points
 from .midi import extract_midi_notes_from_item
 from .routing import active_track_closure, eval_env_simple, fmt_mmss
+from .schema import FxDict
 
 # General MIDI standard drum note mapping.
 GM_DRUM_MAP: dict[int, tuple[str, str]] = {
@@ -117,7 +118,7 @@ def analyze_midi_cc(
         for it in idx.get_items_in_range(st, en, unmuted_only=True)
         if it["active_type"] == "MIDI" and not tmap[it["track_idx"]]["effective_muted"]
     ]
-    fx_by_track: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    fx_by_track: dict[int, list[FxDict]] = defaultdict(list)
     for f in idx.get_fx(active_only=True):
         fx_by_track[f["track_idx"]].append(f)
 

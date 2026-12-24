@@ -13,6 +13,7 @@ from .indexer import RppIndex, read_envelope_points
 from .midi import is_drum_track
 from .patcher import RppPatcher
 from .routing import compute_routing_closure, eval_env_simple
+from .schema import EnvelopeDict
 from .splicer_item import PROJECT_BPM, clone_and_slice_item
 from .tokens import new_guid
 
@@ -175,7 +176,7 @@ def build_spliced_rpp(
         tmap, tracks = idx.get_track_map(), idx.get_tracks()
         patcher = RppPatcher(src, policy=policy)
         eol = patcher.eol_bytes
-        envs_by_track: dict[int, list[dict[str, Any]]] = {}
+        envs_by_track: dict[int, list[EnvelopeDict]] = {}
         env_orig_pts: dict[int, list[tuple[float, float, int]]] = {}
         for e in idx.get_all_envelopes(active_only=True):
             envs_by_track.setdefault(int(e["track_idx"]), []).append(e)

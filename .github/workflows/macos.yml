@@ -1,0 +1,32 @@
+name: macOS
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 9 * * 1"
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+jobs:
+  test-macos:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+        with:
+          python-version: "3.11"
+          enable-cache: true
+          cache-dependency-glob: pyproject.toml
+      - name: Install package and optional extras
+        run: |
+          uv venv
+          uv pip install -e ".[render,stems,dev]"
+      - name: Run quickstart, boundary invariants, and unit tests
+        run: |
+          .venv/bin/reaper-kit --help
+          .venv/bin/python examples/quickstart.py
+          .venv/bin/python tests/test_boundary_invariants.py
+          .venv/bin/pytest -q tests/

@@ -10,6 +10,8 @@ import time
 from pathlib import Path
 from typing import Any, TypedDict
 
+from .recipe_schema import RecipeOpDict
+
 CACHE_VERSION = 8
 CACHE_DIR_ENV = "REAPER_KIT_CACHE_DIR"
 
@@ -351,6 +353,50 @@ class ParamModRow(TypedDict):
     audioctl_dbhi: float
 
 
+class RenderFxDict(TypedDict, total=False):
+    """Typed dictionary schema for a render-graph FX slot entry."""
+
+    name: str
+    kind: str
+    path: str
+    sliders: list[Any]
+    bands: list[dict[str, Any]]
+    config: dict[str, Any]
+    gain: float
+    bypassed: bool
+    offline: bool
+    inert: bool
+    wet: float
+    wet_env: Any
+    byp_env: Any
+    param_envs: dict[Any, Any]
+    _js_stat: Any
+    _auto_blk: int
+
+
+class RenderSendDict(TypedDict):
+    """Typed dictionary schema for a render-graph AUXRECV send edge."""
+
+    src: int
+    dst: int
+    mode: int
+    vol: float
+    src_chan: int
+    dst_chan: int
+    muted: bool
+
+
+RegionDict = RegionRow
+MarkerDict = MarkerRow
+TempoPointDict = TempoPointRow
+TrackDict = TrackRow
+SendDict = SendRow
+FxDict = FxRow
+ItemDict = ItemRow
+EnvelopeDict = EnvelopeRow
+ParamModDict = ParamModRow
+
+
 def resolve_cache_dir(cache_dir: str | Path | None = None) -> Path:
     """Resolve the SQLite index cache directory using explicit arg, env var, XDG, or temp."""
     if cache_dir is not None:
@@ -456,14 +502,26 @@ __all__ = [
     "CACHE_VERSION",
     "INSERT_SQL",
     "SCHEMA_SQL",
+    "EnvelopeDict",
     "EnvelopeRow",
+    "FxDict",
     "FxRow",
+    "ItemDict",
     "ItemRow",
+    "MarkerDict",
     "MarkerRow",
+    "ParamModDict",
     "ParamModRow",
+    "RecipeOpDict",
+    "RegionDict",
     "RegionRow",
+    "RenderFxDict",
+    "RenderSendDict",
+    "SendDict",
     "SendRow",
+    "TempoPointDict",
     "TempoPointRow",
+    "TrackDict",
     "TrackRow",
     "bulk_insert_tables",
     "clear_stale_cache",

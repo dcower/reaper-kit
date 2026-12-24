@@ -7,6 +7,7 @@ from typing import Any
 
 from .indexer import RppIndex, read_envelope_points
 from .routing import eval_env_simple, fmt_mmss
+from .schema import ItemDict, TrackDict
 
 
 def _estimate_ramp_ms(
@@ -26,8 +27,8 @@ def analyze_mute_fade_pairs(
     track_idxs: set[int] | list[int],
     st: float,
     en: float,
-    tmap: dict[int, dict[str, Any]],
-    items_by_track: dict[int, list[dict[str, Any]]] | None = None,
+    tmap: dict[int, TrackDict],
+    items_by_track: dict[int, list[ItemDict]] | None = None,
     rel_origin_s: float = 0.0,
 ) -> dict[str, Any]:
     """Pair MUTEENV and FX :bypass toggles with VOLENV2/:wet ramps to flag hard clicks vs clean fades."""
@@ -53,7 +54,8 @@ def analyze_mute_fade_pairs(
     hard_toggles: list[dict[str, Any]] = []
     for e in mute_envs:
         tidx = e["track_idx"]
-        tpath = "MASTER" if tidx == 0 else tmap.get(tidx, {}).get("path", f"#{tidx}")
+        t_row = tmap.get(tidx)
+        tpath = "MASTER" if tidx == 0 else (t_row["path"] if t_row is not None else f"#{tidx}")
         mpts = read_envelope_points(idx.rpp_path, e["byte_start"], e["byte_end"])
         vpts = vol_pts_by_t.get(tidx, [])
         for k in range(1, len(mpts)):
@@ -99,7 +101,8 @@ def analyze_mute_fade_pairs(
 
     for e in byp_envs:
         tidx = e["track_idx"]
-        tpath = "MASTER" if tidx == 0 else tmap.get(tidx, {}).get("path", f"#{tidx}")
+        t_row = tmap.get(tidx)
+        tpath = "MASTER" if tidx == 0 else (t_row["path"] if t_row is not None else f"#{tidx}")
         bpts = read_envelope_points(idx.rpp_path, e["byte_start"], e["byte_end"])
         wpts = wet_pts_by_fx.get(e["fx_id"], []) if e["fx_id"] is not None else []
         vpts = vol_pts_by_t.get(tidx, [])

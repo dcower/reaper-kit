@@ -12,6 +12,7 @@ from .indexer import RppIndex, read_envelope_points
 from .inspect_eq import _vol_to_db, analyze_eq_stack
 from .routing import active_track_closure, fmt_mmss, resolve_track, trace_signal_path
 from .routing import eval_env_simple as _eval_env_at
+from .schema import EnvelopeDict, FxDict, SendDict
 
 # Re-export track resolver aliases for API compatibility.
 _resolve_track = resolve_track
@@ -33,19 +34,19 @@ def analyze_gain_staging(
     master_vol_db = float(meta["master_vol_db"]) if "master_vol_db" in meta else 0.0
     active_set, items_by_track, _ = active_track_closure(idx, st, en)
 
-    sends_by_src: dict[int, list[dict[str, Any]]] = defaultdict(list)
-    send_lookup: dict[tuple[int, int], dict[str, Any]] = {}
+    sends_by_src: dict[int, list[SendDict]] = defaultdict(list)
+    send_lookup: dict[tuple[int, int], SendDict] = {}
     for s in idx.get_sends():
         if not s["muted"]:
             sends_by_src[s["src_idx"]].append(s)
             send_lookup.setdefault((s["src_idx"], s["dst_idx"]), s)
 
-    fx_by_track: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    fx_by_track: dict[int, list[FxDict]] = defaultdict(list)
     for f in idx.get_fx(active_only=True):
         fx_by_track[f["track_idx"]].append(f)
 
     mute_envs_pts: dict[int, list[tuple[float, float, int]]] = {}
-    vol_env_rows: list[dict[str, Any]] = []
+    vol_env_rows: list[EnvelopeDict] = []
     for e in idx.get_envelopes_for_tracks([0, *sorted(active_set)], active_only=True):
         if e["env_type"] == "MUTEENV":
             mute_envs_pts[e["track_idx"]] = read_envelope_points(

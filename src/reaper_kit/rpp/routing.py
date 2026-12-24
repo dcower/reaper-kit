@@ -7,6 +7,7 @@ from typing import Any
 
 from .decoders_cockos import decode_reacomp_chunk, decode_reaeq_chunk, decode_reagate_chunk
 from .indexer import RppIndex, read_envelope_points
+from .schema import FxDict, ItemDict, ParamModDict, SendDict, TrackDict
 
 
 def fmt_mmss(sec: float) -> str:
@@ -99,11 +100,11 @@ def active_track_closure(
     start_s: float,
     end_s: float,
     respect_mute_env: bool = True,
-) -> tuple[set[int], dict[int, list[dict[str, Any]]], dict[int, list[dict[str, Any]]]]:
+) -> tuple[set[int], dict[int, list[ItemDict]], dict[int, list[SendDict]]]:
     """Compute unmuted tracks sounding inside [start_s, end_s] via items + folders + AUXRECV sends."""
     tmap = idx.get_track_map()
     items = idx.get_items_in_range(start_s, end_s, unmuted_only=True)
-    items_by_track: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    items_by_track: dict[int, list[ItemDict]] = defaultdict(list)
     active: set[int] = set()
 
     mute_silenced: set[int] = set()
@@ -122,7 +123,7 @@ def active_track_closure(
             active.add(tidx)
 
     sends = idx.get_sends()
-    sends_by_src: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    sends_by_src: dict[int, list[SendDict]] = defaultdict(list)
     for s in sends:
         if not s["muted"]:
             sends_by_src[s["src_idx"]].append(s)
@@ -155,7 +156,7 @@ def active_track_closure(
                     active.add(dst["idx"])
                     changed = True
 
-    active_sends_by_dst: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    active_sends_by_dst: dict[int, list[SendDict]] = defaultdict(list)
     for s in sends:
         if not s["muted"] and s["src_idx"] in active and s["dst_idx"] in active:
             active_sends_by_dst[s["dst_idx"]].append(s)
@@ -206,7 +207,7 @@ def send_tap_mode(mode: int) -> str:
     return "POST-FADER"
 
 
-def _fx_status(fx: dict[str, Any]) -> str:
+def _fx_status(fx: FxDict) -> str:
     if fx["offline"]:
         return "OFFLINE"
     if fx["bypassed"]:
@@ -220,7 +221,7 @@ def _fx_status(fx: dict[str, Any]) -> str:
     return "ACTIVE"
 
 
-def describe_fx(idx: RppIndex, fx: dict[str, Any], decode_details: bool = False) -> dict[str, Any]:
+def describe_fx(idx: RppIndex, fx: FxDict, decode_details: bool = False) -> dict[str, Any]:
     """Summarize one FX row with optional Cockos/JSFX parameter decoding."""
     out: dict[str, Any] = {
         "id": fx["id"],
@@ -264,9 +265,9 @@ def describe_fx(idx: RppIndex, fx: dict[str, Any], decode_details: bool = False)
 
 def detect_orphaned_sidechains(
     idx: RppIndex,
-    tmap: dict[int, dict[str, Any]],
-    active_sends_by_dst: dict[int, list[dict[str, Any]]],
-    fx_by_track: dict[int, list[dict[str, Any]]],
+    tmap: dict[int, TrackDict],
+    active_sends_by_dst: dict[int, list[SendDict]],
+    fx_by_track: dict[int, list[FxDict]],
 ) -> list[dict[str, Any]]:
     """Find active sidechain sends (dst_chan >= 2) whose destination has no active consumer."""
     audioctl_tracks = {pm["track_idx"] for pm in idx.get_param_mods() if pm.get("audioctl_enabled")}
@@ -292,9 +293,9 @@ def detect_orphaned_sidechains(
                     state = "BYPASSED" if f["bypassed"] else "INACTIVE"
                     bypassed_sc_fx.append(f"#{f['slot_idx'] + 1} {f['name']} ({state})")
         if not has_active_consumer:
-            dst_t = tmap.get(dst_idx, {})
+            dst_t = tmap.get(dst_idx)
             for s in sc_sends:
-                src_t = tmap.get(s["src_idx"], {})
+                src_t = tmap.get(s["src_idx"])
                 reason = (
                     f"feeds bypassed sidechain FX: {', '.join(bypassed_sc_fx)}"
                     if bypassed_sc_fx
@@ -303,9 +304,9 @@ def detect_orphaned_sidechains(
                 orphans.append(
                     {
                         "src_idx": s["src_idx"],
-                        "src_name": src_t.get("name", f"#{s['src_idx']}"),
+                        "src_name": src_t["name"] if src_t else f"#{s['src_idx']}",
                         "dst_idx": dst_idx,
-                        "dst_name": dst_t.get("path", f"#{dst_idx}"),
+                        "dst_name": dst_t["path"] if dst_t else f"#{dst_idx}",
                         "vol_db": s["vol_db"],
                         "tap_mode": send_tap_mode(s["mode"]),
                         "channels": f"{s['src_chan'] + 1}/{s['src_chan'] + 2}->{s['dst_chan'] + 1}/{s['dst_chan'] + 2}",
@@ -332,11 +333,11 @@ def analyze_routing(idx: RppIndex, song_query: str | None = None) -> dict[str, A
                 active_sends_by_dst[s["dst_idx"]].append(s)
         scope_name = "ALL UNMUTED TRACKS"
 
-    fx_by_track: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    fx_by_track: dict[int, list[FxDict]] = defaultdict(list)
     for f in idx.get_fx():
         fx_by_track[f["track_idx"]].append(f)
 
-    pmods_by_fx: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    pmods_by_fx: dict[int, list[ParamModDict]] = defaultdict(list)
     for pm in idx.get_param_mods():
         if pm["fx_id"] is not None and pm.get("audioctl_enabled"):
             pmods_by_fx[pm["fx_id"]].append(pm)
@@ -395,8 +396,8 @@ def analyze_routing(idx: RppIndex, song_query: str | None = None) -> dict[str, A
 def trace_signal_path(
     idx: RppIndex,
     start_idx: int,
-    tmap: dict[int, dict[str, Any]],
-    sends_by_src: dict[int, list[dict[str, Any]]],
+    tmap: dict[int, TrackDict],
+    sends_by_src: dict[int, list[SendDict]],
 ) -> list[int]:
     """Trace serial path from track -> parent folders (or primary audio send if mainsend=0) -> Master (0)."""
     del idx
@@ -429,7 +430,7 @@ def trace_signal_path(
     return path
 
 
-def resolve_track(tmap: dict[int, dict[str, Any]], active_set: set[int], query: str) -> int:
+def resolve_track(tmap: dict[int, TrackDict], active_set: set[int], query: str) -> int:
     """Resolve a track query ('master', '0', '#4', '4', exact name, or substring) to track index."""
     q = query.strip()
     if q.lower() == "master" or q == "0":
@@ -457,7 +458,7 @@ _resolve_track = resolve_track
 def compute_song_silence_gaps(
     st: float,
     en: float,
-    items_by_track: dict[int, list[dict[str, Any]]],
+    items_by_track: dict[int, list[ItemDict]],
     mute_pts: dict[int, list[tuple[float, float, int]]],
     vol_pts: dict[int, list[tuple[float, float, int]]],
     min_gap_s: float = 3.0,

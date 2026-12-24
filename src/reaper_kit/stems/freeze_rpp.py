@@ -143,7 +143,11 @@ def build_freeze_rpp(
     if strip_predicate is not None:
         clean_tmp = out_p.parent / f".{out_p.stem}_clean_tmp.rpp"
         stripped_fx = strip_fx_matching(
-            work_rpp, clean_tmp, strip_predicate, policy=policy, codecs=codecs
+            work_rpp,
+            clean_tmp,
+            lambda fx: strip_predicate(dict(fx)),
+            policy=policy,
+            codecs=codecs,
         )
         work_rpp = clean_tmp
         tmps.append(clean_tmp)
@@ -436,7 +440,8 @@ def build_frozen_mix_rpp(
     base_out = out_p.parent / f".{out_p.stem}_base_tmp.rpp" if raw_recipe is not None else out_p
     base_out.write_bytes(header + b"".join(blocks) + b">\n")
 
-    remapped_ops_applied, skipped_baked, promoted_ops = 0, 0, []
+    remapped_ops_applied, skipped_baked = 0, 0
+    promoted_ops: list[dict[str, Any]] = []
     if raw_recipe is not None:
         parent_map = {int(ti): int(tr["parent_idx"] or 0) for ti, tr in tmap.items()}
         new_ops, skipped_baked, promoted_ops = _remap_recipe_ops(

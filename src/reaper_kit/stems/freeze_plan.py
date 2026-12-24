@@ -78,7 +78,7 @@ class AutoDagPartitionStrategy:
         for ti in sorted(act_set):
             tr, p = tmap[ti], int(tmap[ti]["parent_idx"] or 0)
             if tr["mainsend"] and (p == 0 or p in act_set):
-                e = {
+                fe: dict[str, Any] = {
                     "src": ti,
                     "dst": p,
                     "kind": "folder",
@@ -87,11 +87,11 @@ class AutoDagPartitionStrategy:
                     "dst_chan": 0,
                     "vol_db": 0.0,
                 }
-                out_edges[ti].append(e)
-                in_edges[p].append(e)
+                out_edges[ti].append(fe)
+                in_edges[p].append(fe)
         for dst, slist in active_sends_by_dst.items():
             for s in slist:
-                e = {
+                se: dict[str, Any] = {
                     "src": int(s["src_idx"]),
                     "dst": int(dst),
                     "kind": "send",
@@ -100,8 +100,8 @@ class AutoDagPartitionStrategy:
                     "dst_chan": int(s["dst_chan"]),
                     "vol_db": float(s["vol_db"]),
                 }
-                out_edges[e["src"]].append(e)
-                in_edges[dst].append(e)
+                out_edges[se["src"]].append(se)
+                in_edges[dst].append(se)
 
         audible: set[int] = set()
         stk, seen = [0], {0}
@@ -196,7 +196,8 @@ class AutoDagPartitionStrategy:
             return sorted(set(tracks))
 
         for dst in sorted(folder_cuts):
-            leaves, folders = [], []
+            leaves: list[int] = []
+            folders: list[int] = []
             for u in sorted(folder_cuts[dst]):
                 (folders if (dst == 0 or f_children.get(u)) else leaves).append(u)
             for u in folders:
@@ -252,7 +253,7 @@ class AutoDagPartitionStrategy:
         for e in sorted(
             send_cuts, key=lambda x: (x["dst"], x["src"], x["src_chan"], x["dst_chan"], x["mode"])
         ):
-            u, dst = e["src"], e["dst"]
+            u, dst = int(e["src"]), int(e["dst"])
             tag = (
                 f"sc{e['dst_chan']}"
                 if e["dst_chan"] >= 2

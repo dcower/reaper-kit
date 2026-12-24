@@ -89,7 +89,10 @@ def apply_patch_recipe(
             codecs=codecs,
             search_path=plugins.search_path if plugins is not None else None,
         )
-        applied_ops, blast_checks, artist_fx_touches, inserted_fxs = [], [], [], []
+        applied_ops: list[dict[str, Any]] = []
+        blast_checks: list[dict[str, Any]] = []
+        artist_fx_touches: list[dict[str, Any]] = []
+        inserted_fxs: list[dict[str, Any]] = []
 
         def _record_touch(
             t_idx: int,
@@ -188,7 +191,7 @@ def apply_patch_recipe(
                 tmap,
                 all_tids,
                 oi,
-                op,
+                op,  # type: ignore[arg-type]
                 tidx,
                 tname,
                 wet_range,

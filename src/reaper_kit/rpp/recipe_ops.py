@@ -21,9 +21,10 @@ from .recipe_ops_fx import (
     resolve_fx_on_track,
 )
 from .routing import resolve_track
+from .schema import RecipeOpDict, RegionDict, TrackDict
 
 
-def _op_set_track_vol(ctx: _OpContext, _oi: int, op: dict[str, Any], tidx: int, tname: str) -> None:
+def _op_set_track_vol(ctx: _OpContext, _oi: int, op: RecipeOpDict, tidx: int, tname: str) -> None:
     vdb = float(op["vol_db"]) if "vol_db" in op else None
     pan = float(op["pan"]) if "pan" in op else None
     if tidx == 0:
@@ -37,9 +38,7 @@ def _op_set_track_vol(ctx: _OpContext, _oi: int, op: dict[str, Any], tidx: int, 
     ctx.applied_ops.append({"op": op["op"], "track": tname, "vol_db": vdb, "pan": pan})
 
 
-def _op_set_track_phase(
-    ctx: _OpContext, _oi: int, op: dict[str, Any], tidx: int, tname: str
-) -> None:
+def _op_set_track_phase(ctx: _OpContext, _oi: int, op: RecipeOpDict, tidx: int, tname: str) -> None:
     if tidx == 0:
         raise ValueError("set_track_phase applies to non-Master tracks (track_idx > 0).")
     inverted = bool(op.get("inverted", True))
@@ -49,7 +48,7 @@ def _op_set_track_phase(
     ctx.applied_ops.append({"op": op["op"], "track": tname, "inverted": inverted})
 
 
-def _op_edit_send(ctx: _OpContext, _oi: int, op: dict[str, Any], tidx: int, tname: str) -> None:
+def _op_edit_send(ctx: _OpContext, _oi: int, op: RecipeOpDict, tidx: int, tname: str) -> None:
     kind = op["op"]
     if kind == "add_send" and tidx == 0:
         raise ValueError("add_send applies to non-Master destination tracks (track_idx > 0).")
@@ -61,7 +60,7 @@ def _op_edit_send(ctx: _OpContext, _oi: int, op: dict[str, Any], tidx: int, tnam
             src_idx=src_tidx,
             vol_db=op.get("vol_db"),
             muted=op.get("muted"),
-            mode=op.get("mode"),
+            mode=int(op["mode"]) if op.get("mode") is not None else None,
         )
         if kind == "edit_send"
         else ctx.patcher.add_send(
@@ -79,9 +78,7 @@ def _op_edit_send(ctx: _OpContext, _oi: int, op: dict[str, Any], tidx: int, tnam
     ctx.applied_ops.append({"op": kind, "dst_track": tname, **res})
 
 
-def _op_set_zero_fades(
-    ctx: _OpContext, _oi: int, op: dict[str, Any], tidx: int, _tname: str
-) -> None:
+def _op_set_zero_fades(ctx: _OpContext, _oi: int, op: RecipeOpDict, tidx: int, _tname: str) -> None:
     s_obj = ctx.idx.find_song(op["song"]) if op.get("song") else ctx.default_song
     st_f, en_f = (float(s_obj["start_s"]), float(s_obj["end_s"])) if s_obj else (0.0, 1e9)
     fade_s = float(op.get("fade_ms", 5.0)) / 1000.0
@@ -106,7 +103,7 @@ def _op_set_zero_fades(
 
 
 def _op_set_item_take_vol(
-    ctx: _OpContext, _oi: int, op: dict[str, Any], tidx: int, tname: str
+    ctx: _OpContext, _oi: int, op: RecipeOpDict, tidx: int, tname: str
 ) -> None:
     s_obj = ctx.idx.find_song(op["song"]) if op.get("song") else ctx.default_song
     st_f = float(op.get("start_s", s_obj["start_s"] if s_obj else 0.0))
@@ -134,7 +131,7 @@ def _op_set_item_take_vol(
     )
 
 
-def _op_fade_gate(ctx: _OpContext, oi: int, op: dict[str, Any], tidx: int, tname: str) -> None:
+def _op_fade_gate(ctx: _OpContext, oi: int, op: RecipeOpDict, tidx: int, tname: str) -> None:
     kind = op["op"]
     wins = op.get("active_windows") or (
         [list(ctx.wet_range)]
@@ -172,18 +169,22 @@ def _op_fade_gate(ctx: _OpContext, oi: int, op: dict[str, Any], tidx: int, tname
             "track": tname,
             **ctx.patcher.set_bypass_with_fade(
                 ctx.idx,
-                fx,
+                dict(fx),
                 win_pairs,
                 fade_ms=float(op.get("fade_ms", 40.0)),
                 bypass_pad_ms=float(op.get("bypass_pad_ms", 10.0)),
-                bypass_param_idx=op.get("bypass_param_idx"),
-                wet_param_idx=op.get("wet_param_idx"),
+                bypass_param_idx=(
+                    str(op["bypass_param_idx"]) if op.get("bypass_param_idx") is not None else None
+                ),
+                wet_param_idx=(
+                    str(op["wet_param_idx"]) if op.get("wet_param_idx") is not None else None
+                ),
             ),
         }
     )
 
 
-_OpHandler = Callable[[_OpContext, int, dict[str, Any], int, str], None]
+_OpHandler = Callable[[_OpContext, int, RecipeOpDict, int, str], None]
 
 _OP_HANDLERS: dict[str, _OpHandler] = {
     "set_fx_bypass": _op_set_fx_bypass,
@@ -209,14 +210,14 @@ _OP_HANDLERS: dict[str, _OpHandler] = {
 def _apply_single_op(
     idx: RppIndex,
     patcher: RppPatcher,
-    tmap: dict[int, dict[str, Any]],
+    tmap: dict[int, TrackDict],
     all_tids: set[int],
     oi: int,
-    op: dict[str, Any],
+    op: RecipeOpDict,
     tidx: int,
     tname: str,
     wet_range: tuple[float, float] | None,
-    default_song: dict[str, Any] | None,
+    default_song: RegionDict | None,
     inserted_fxs: list[dict[str, Any]],
     applied_ops: list[dict[str, Any]],
     record_touch: Any,

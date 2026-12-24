@@ -10,6 +10,7 @@ from ..config import ChunkCodecRegistry
 from .decoders_cockos import BODE_FREQS_HZ, decode_reaeq_chunk, eval_reaeq_band_db
 from .indexer import RppIndex
 from .routing import active_track_closure, fmt_mmss, resolve_track, trace_signal_path
+from .schema import FxDict, ParamModDict, SendDict
 
 
 def _vol_to_db(v: float) -> float:
@@ -38,21 +39,21 @@ def analyze_eq_stack(
     tmap = idx.get_track_map()
     active_set, items_by_track, _ = active_track_closure(idx, st, en)
 
-    sends_by_src: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    sends_by_src: dict[int, list[SendDict]] = defaultdict(list)
     for s in idx.get_sends():
         if not s["muted"]:
             sends_by_src[s["src_idx"]].append(s)
 
-    fx_by_track: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    fx_by_track: dict[int, list[FxDict]] = defaultdict(list)
     for f in idx.get_fx(active_only=True):
         fx_by_track[f["track_idx"]].append(f)
 
-    pmods_by_fx: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    pmods_by_fx: dict[int, list[ParamModDict]] = defaultdict(list)
     for pm in idx.get_param_mods():
         if pm["fx_id"] is not None:
             pmods_by_fx[pm["fx_id"]].append(pm)
 
-    def _is_supported_eq(fx: dict[str, Any]) -> bool:
+    def _is_supported_eq(fx: FxDict) -> bool:
         if "reaeq" in fx["name"].lower():
             return True
         if codecs is not None and "equalizer" in fx["name"].lower():

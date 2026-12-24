@@ -11,6 +11,7 @@ from .decoders_cockos import decode_reacomp_chunk, decode_reaeq_chunk, decode_re
 from .decoders_jsfx import decode_jsfx_named
 from .indexer import RppIndex
 from .routing import fmt_mmss
+from .schema import FxDict
 
 
 def _read_raw_span(rpp_path: Path, byte_start: int, byte_end: int) -> bytes:
@@ -157,8 +158,8 @@ def diff_projects(
             ]
         )
     ]
-    old_fx_by_t: dict[int, list[dict[str, Any]]] = defaultdict(list)
-    new_fx_by_t: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    old_fx_by_t: dict[int, list[FxDict]] = defaultdict(list)
+    new_fx_by_t: dict[int, list[FxDict]] = defaultdict(list)
     for f in idx_old.get_fx():
         old_fx_by_t[f["track_idx"]].append(f)
     for f in idx_new.get_fx():
@@ -173,8 +174,8 @@ def diff_projects(
         if not ofxs and not nfxs:
             continue
         o_by_id, n_by_id = (
-            {f["fxid"]: f for f in ofxs if f.get("fxid")},
-            {f["fxid"]: f for f in nfxs if f.get("fxid")},
+            {f["fx_guid"]: f for f in ofxs if f.get("fx_guid")},
+            {f["fx_guid"]: f for f in nfxs if f.get("fx_guid")},
         )
         matched_old, matched_new, pairs = set(), set(), []
         for fid, nf in n_by_id.items():
@@ -228,14 +229,16 @@ def diff_projects(
                 == _read_raw_span(idx_new.rpp_path, nf["byte_start"], nf["byte_end"])
             )
             if not same and (of["is_active"] or nf["is_active"]):
-                pd = _diff_fx_params(idx_old.rpp_path, of, idx_new.rpp_path, nf, codecs=codecs)
+                pd = _diff_fx_params(
+                    idx_old.rpp_path, dict(of), idx_new.rpp_path, dict(nf), codecs=codecs
+                )
                 cb.extend(pd[:6] if pd else ["chunk_modified"])
             if cb:
                 t_changes.append(f"~FX #{nf['slot_idx'] + 1} {nf['name']}: {'; '.join(cb)}")
         if t_changes:
             fx_diffs.append({"track": label, "track_idx": new_ti, "changes": t_changes})
 
-    master_fx_diff = next((d["changes"] for d in fx_diffs if d["track_idx"] == 0), [])
+    master_fx_diff: list[str] = next((d["changes"] for d in fx_diffs if d["track_idx"] == 0), [])
     old_mk = {
         (round(m["pos_s"], 1), m["name"])
         for m in idx_old.get_markers_in_range(0, 1e9)

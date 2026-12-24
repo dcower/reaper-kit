@@ -9,18 +9,19 @@ from ..config import ChunkCodecRegistry
 from .decoders_jsfx import decode_jsfx_named, decode_plugin_deep
 from .indexer import RppIndex
 from .routing import active_track_closure, resolve_track
+from .schema import FxDict
 
 
 def _decode_plugin_generic(
     idx: RppIndex,
-    fx: dict[str, Any],
+    fx: FxDict,
     codecs: ChunkCodecRegistry | None,
 ) -> dict[str, Any]:
     if codecs is not None:
-        dec = codecs.decode(idx.rpp_path, fx)
+        dec = codecs.decode(idx.rpp_path, dict(fx))
         if dec:
             return dec
-    res = decode_plugin_deep(idx.rpp_path, fx)
+    res = decode_plugin_deep(idx.rpp_path, dict(fx))
     if res:
         return res
     if fx["plugin_type"] == "JS":

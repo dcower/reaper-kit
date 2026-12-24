@@ -165,7 +165,7 @@ def analyze_automation(
                         pname = f"Slot {parts[1]} [{mapped}] / {fx_name}"
             xy = cd.get("xy")
             m_xy = re.match(r"^([XY][1-4])\s*/", pname) if isinstance(xy, dict) else None
-            if m_xy and isinstance(xy.get(m_xy.group(1)), dict):
+            if m_xy and isinstance(xy, dict) and isinstance(xy.get(m_xy.group(1)), dict):
                 ax_info = xy[m_xy.group(1)]
                 lbl = ": ".join(x for x in (ax_info.get("pad"), ax_info.get("label")) if x)
                 tgts = ", ".join(t["target"] for t in ax_info.get("targets", [])[:3])

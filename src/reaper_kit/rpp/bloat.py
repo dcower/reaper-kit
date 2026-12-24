@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from .indexer import RppIndex
+from .schema import ItemDict, TrackDict
 from .tokens import split_rpp_tokens
 
 AUDIO_EXTS = frozenset(
@@ -84,11 +85,11 @@ def _compute_active_closure(
     idx: RppIndex,
     start_s: float,
     end_s: float,
-) -> tuple[set[int], dict[int, list[dict[str, Any]]]]:
+) -> tuple[set[int], dict[int, list[ItemDict]]]:
     """Self-contained pure-stdlib active track + folder/send routing closure."""
     tmap = idx.get_track_map()
     items = idx.get_items_in_range(start_s, end_s, unmuted_only=True)
-    items_by_track: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    items_by_track: dict[int, list[ItemDict]] = defaultdict(list)
     active: set[int] = set()
     for it in items:
         ti = int(it["track_idx"])
@@ -165,10 +166,11 @@ def analyze_bloat(
             by_family[fam]["active"] += sz
             by_family[fam]["count_act"] += 1
             st = "ACTIVE"
+        t_row = tmap.get(f["track_idx"])
         tname = (
             "MASTER"
             if f["track_idx"] == 0
-            else tmap.get(f["track_idx"], {}).get("path", f"#{f['track_idx']}")
+            else (t_row["path"] if t_row is not None else f"#{f['track_idx']}")
         )
         largest_fx.append(
             {
@@ -184,7 +186,7 @@ def analyze_bloat(
         )
 
     largest_fx.sort(key=lambda x: -x["bytes"])
-    family_rows = sorted(
+    family_rows: list[dict[str, Any]] = sorted(
         [
             {
                 "family": fam,
@@ -196,7 +198,7 @@ def analyze_bloat(
             }
             for fam, d in by_family.items()
         ],
-        key=lambda x: -(x["active_mb"] + x["inactive_mb"]),
+        key=lambda x: -(float(x["active_mb"]) + float(x["inactive_mb"])),
     )
 
     muted_track_bytes = unmuted_track_bytes = muted_track_count = 0
@@ -243,8 +245,8 @@ def analyze_bloat(
     song_slim_est: dict[str, Any] | None = None
     if song_query:
         song = idx.find_song(song_query)
-        st, en = song["start_s"], song["end_s"]
-        active_set, _ = _compute_active_closure(idx, st, en)
+        s_start, s_end = song["start_s"], song["end_s"]
+        active_set, _ = _compute_active_closure(idx, s_start, s_end)
         kept_track_bytes = sum(
             max(0, t["byte_end"] - t["byte_start"]) for t in tracks if t["idx"] in active_set
         )
@@ -252,13 +254,13 @@ def analyze_bloat(
             max(0, f["byte_end"] - f["byte_start"])
             for f in all_fx
             if (f["track_idx"] == 0 or f["track_idx"] in active_set)
-            and (f["offline"] or f["bypassed"] or not f["is_active"])
+            and bool(f["offline"] or f["bypassed"] or not f["is_active"])
         )
         out_of_range_items = sum(
             max(0, it["byte_end"] - it["byte_start"])
             for it in all_items
             if it["track_idx"] in active_set
-            and (it["end_s"] < st - 10.0 or it["pos_s"] > en + 10.0)
+            and (it["end_s"] < s_start - 10.0 or it["pos_s"] > s_end + 10.0)
         )
         master_and_hdr = tracks[0]["byte_start"] if tracks else 0
         est_slim = max(
@@ -322,8 +324,8 @@ def analyze_bloat(
 
 def _scan_media_dir(
     rpp_path: Path,
-    all_items: list[dict[str, Any]],
-    tmap: dict[int, dict[str, Any]],
+    all_items: list[ItemDict],
+    tmap: dict[int, TrackDict],
 ) -> dict[str, Any]:
     rpp_dir = rpp_path.parent
     all_refs = _scan_all_rpp_file_refs(rpp_path)

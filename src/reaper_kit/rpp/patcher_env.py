@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import re
 from collections.abc import Sequence
-from typing import Any
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from .blocks import build_parmenv_block
 
@@ -34,6 +35,18 @@ def _db_to_lin_str(db: float) -> str:
 
 class _RppPatcherEnvMixin:
     """Envelope insertion and AUXRECV send editing helpers for RppPatcher."""
+
+    if TYPE_CHECKING:
+        src_path: Path
+        eol: str
+        eol_bytes: bytes
+        _edits: list[tuple[int, int, bytes]]
+        _nchan_bumped: set[int]
+
+        def insert_at(self, byte_offset: int, payload: bytes) -> None: ...
+        def replace_span(self, byte_start: int, byte_end: int, replacement: bytes) -> None: ...
+        def _read_span(self, byte_start: int, byte_end: int) -> bytes: ...
+        def _line_start_of_closing_gt(self, offset: int) -> int: ...
 
     def insert_track_envelope(
         self, track_byte_start: int, track_byte_end: int, env_bytes: bytes

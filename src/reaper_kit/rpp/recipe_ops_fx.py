@@ -9,11 +9,10 @@ from ..config import JsfxSearchPath, PluginRegistry
 from .blocks import build_jsfx_block, build_parmenv_block, build_reaeq_block, build_volenv_block
 from .indexer import RppIndex
 from .patcher import RppPatcher
+from .schema import FxDict, RecipeOpDict, RegionDict, TrackDict
 
 
-def resolve_fx_on_track(
-    idx: RppIndex, track_idx: int, fx_query: str | int, nth: int = 0
-) -> dict[str, Any]:
+def resolve_fx_on_track(idx: RppIndex, track_idx: int, fx_query: str | int, nth: int = 0) -> FxDict:
     """Resolve an FX slot on ``track_idx`` by 1-based slot number or substring match."""
     fxs = idx.get_fx(track_idx=track_idx)
     if nth < 0:
@@ -61,10 +60,10 @@ class _OpContext:
 
     idx: RppIndex
     patcher: RppPatcher
-    tmap: dict[int, dict[str, Any]]
+    tmap: dict[int, TrackDict]
     all_tids: set[int]
     wet_range: tuple[float, float] | None
-    default_song: dict[str, Any] | None
+    default_song: RegionDict | None
     inserted_fxs: list[dict[str, Any]]
     applied_ops: list[dict[str, Any]]
     record_touch: Any
@@ -79,7 +78,7 @@ class _OpContext:
         return "    " if tidx == 0 else "      "
 
 
-def _op_set_fx_bypass(ctx: _OpContext, oi: int, op: dict[str, Any], tidx: int, tname: str) -> None:
+def _op_set_fx_bypass(ctx: _OpContext, oi: int, op: RecipeOpDict, tidx: int, tname: str) -> None:
     kind = op["op"]
     try:
         fx = resolve_fx_on_track(ctx.idx, tidx, op["fx"])
@@ -105,9 +104,7 @@ def _op_set_fx_bypass(ctx: _OpContext, oi: int, op: dict[str, Any], tidx: int, t
     )
 
 
-def _op_set_jsfx_slider(
-    ctx: _OpContext, oi: int, op: dict[str, Any], tidx: int, tname: str
-) -> None:
+def _op_set_jsfx_slider(ctx: _OpContext, oi: int, op: RecipeOpDict, tidx: int, tname: str) -> None:
     kind = op["op"]
     fx = resolve_fx_on_track(ctx.idx, tidx, op["fx"], nth=int(op.get("nth", 0) or 0))
     ctx.record_touch(tidx, tname, oi, kind, fx, op)
@@ -124,7 +121,7 @@ def _op_set_jsfx_slider(
     )
 
 
-def _op_insert_fx(ctx: _OpContext, _oi: int, op: dict[str, Any], tidx: int, tname: str) -> None:
+def _op_insert_fx(ctx: _OpContext, _oi: int, op: RecipeOpDict, tidx: int, tname: str) -> None:
     kind = op["op"]
     fx_indent = ctx.fx_indent(tidx)
     cname = str(op.get("custom_name", "Alchemist EQ" if kind == "insert_reaeq" else ""))
@@ -144,7 +141,7 @@ def _op_insert_fx(ctx: _OpContext, _oi: int, op: dict[str, Any], tidx: int, tnam
     else:
         block = build_jsfx_block(
             jp_str,
-            list(op.get("sliders", [])),
+            list(op.get("sliders") or ()),
             custom_name=cname,
             bypassed=bool(op.get("bypassed", False)),
             wet=float(op.get("wet", 1.0)),
@@ -178,7 +175,7 @@ def _op_insert_fx(ctx: _OpContext, _oi: int, op: dict[str, Any], tidx: int, tnam
     )
 
 
-def _op_insert_parmenv(ctx: _OpContext, oi: int, op: dict[str, Any], tidx: int, tname: str) -> None:
+def _op_insert_parmenv(ctx: _OpContext, oi: int, op: RecipeOpDict, tidx: int, tname: str) -> None:
     kind = op["op"]
     fx_q = op.get("fx_match") if op.get("fx_match") is not None else op.get("fx")
     raw_pidx, raw_pts = op.get("param_idx"), op.get("points") or []
@@ -248,7 +245,7 @@ def _op_insert_parmenv(ctx: _OpContext, oi: int, op: dict[str, Any], tidx: int, 
             max_v=max_v,
             mid_v=mid_v,
             indent=fx_indent,
-            existing_env=ex_env,
+            existing_env=dict(ex_env) if ex_env is not None else None,
         )
         target_name, target_kind = f"#{fx['slot_idx'] + 1} {fx['name']}", "existing_fx"
     ctx.applied_ops.append(
@@ -264,9 +261,7 @@ def _op_insert_parmenv(ctx: _OpContext, oi: int, op: dict[str, Any], tidx: int, 
     )
 
 
-def _op_edit_reaeq_band(
-    ctx: _OpContext, oi: int, op: dict[str, Any], tidx: int, tname: str
-) -> None:
+def _op_edit_reaeq_band(ctx: _OpContext, oi: int, op: RecipeOpDict, tidx: int, tname: str) -> None:
     kind = op["op"]
     fx = resolve_fx_on_track(ctx.idx, tidx, op.get("fx", "ReaEQ"))
     ctx.record_touch(tidx, tname, oi, kind, fx, op)
@@ -289,7 +284,7 @@ def _op_edit_reaeq_band(
     )
 
 
-def _op_edit_reacomp(ctx: _OpContext, oi: int, op: dict[str, Any], tidx: int, tname: str) -> None:
+def _op_edit_reacomp(ctx: _OpContext, oi: int, op: RecipeOpDict, tidx: int, tname: str) -> None:
     kind = op["op"]
     fx = resolve_fx_on_track(ctx.idx, tidx, op.get("fx", "ReaComp"))
     ctx.record_touch(tidx, tname, oi, kind, fx, op)
@@ -314,7 +309,7 @@ def _op_edit_reacomp(ctx: _OpContext, oi: int, op: dict[str, Any], tidx: int, tn
 
 
 def _op_insert_vol_automation(
-    ctx: _OpContext, _oi: int, op: dict[str, Any], tidx: int, tname: str
+    ctx: _OpContext, _oi: int, op: RecipeOpDict, tidx: int, tname: str
 ) -> None:
     if tidx == 0:
         raise ValueError("insert_vol_automation is for <TRACK>; use VOLENV2 on tracks.")
@@ -329,7 +324,7 @@ def _op_insert_vol_automation(
 
 
 def _op_edit_envelope_region(
-    ctx: _OpContext, oi: int, op: dict[str, Any], tidx: int, tname: str
+    ctx: _OpContext, oi: int, op: RecipeOpDict, tidx: int, tname: str
 ) -> None:
     kind = op["op"]
     wet_range = ctx.wet_range

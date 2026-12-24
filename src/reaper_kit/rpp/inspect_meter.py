@@ -120,11 +120,15 @@ def analyze_meter(
         )
         sec_out = []
         for bs, be, tp in sections_raw:
-            num, den, bpm = int(tp["timesig_num"]), int(tp["timesig_den"]), float(tp["bpm"])
+            num, den, bpm = (
+                int(str(tp["timesig_num"])),
+                int(str(tp["timesig_den"])),
+                float(str(tp["bpm"])),
+            )
             pat, flags, origin = (
-                tp.get("metronome_pattern", ""),
-                int(tp.get("flags", 0)),
-                float(tp["pos_s"]),
+                str(tp.get("metronome_pattern", "")),
+                int(str(tp.get("flags", 0))),
+                float(str(tp["pos_s"])),
             )
             bar_s = (num / max(den, 1)) * 4.0 * (60.0 / max(bpm, 1.0))
             sub_s = (1.0 / max(den, 1)) * 4.0 * (60.0 / max(bpm, 1.0))
@@ -154,7 +158,8 @@ def analyze_meter(
                         ("1/32", 0.0625),
                     )
                 }
-                k_sl, s_sl = Counter(), Counter()
+                k_sl: Counter[int] = Counter()
+                s_sl: Counter[int] = Counter()
                 for n in sec_notes:
                     sl = round(((n["time_s"] - origin) % bar_s) / sub_s) % max(num, 1)
                     pc = kmap.get(n["note"], "")

@@ -12,6 +12,15 @@ from .indexer_build import build_rpp_index
 from .indexer_parsers import read_envelope_points
 from .schema import (
     CACHE_VERSION,
+    EnvelopeDict,
+    FxDict,
+    ItemDict,
+    MarkerDict,
+    ParamModDict,
+    RegionDict,
+    SendDict,
+    TempoPointDict,
+    TrackDict,
     compute_cache_db_path,
     open_index_connection,
     resolve_cache_dir,
@@ -54,20 +63,20 @@ class RppIndex:
     def _build_index(self) -> None:
         build_rpp_index(self.conn, self.rpp_path)
 
-    def _query(self, sql: str, params: Iterable[Any] = ()) -> list[dict[str, Any]]:
+    def _query(self, sql: str, params: Iterable[Any] = ()) -> list[Any]:
         return [dict(r) for r in self.conn.execute(sql, tuple(params))]
 
     def get_meta(self) -> dict[str, str]:
         return {r["key"]: r["value"] for r in self.conn.execute("SELECT key, value FROM meta")}
 
-    def get_regions(self, songs_only: bool = False) -> list[dict[str, Any]]:
+    def get_regions(self, songs_only: bool = False) -> list[RegionDict]:
         return self._query(
             "SELECT * FROM regions WHERE is_song = 1 ORDER BY start_s"
             if songs_only
             else "SELECT * FROM regions ORDER BY start_s"
         )
 
-    def find_song(self, query: str) -> dict[str, Any]:
+    def find_song(self, query: str) -> RegionDict:
         """Resolve a song/region by case-insensitive name substring or `R<num>`."""
         q_clean = query.strip()
         if re.match(r"^R\d+$", q_clean, re.IGNORECASE):
@@ -75,7 +84,7 @@ class RppIndex:
                 "SELECT * FROM regions WHERE region_num = ?", (int(q_clean[1:]),)
             ).fetchone()
             if row:
-                return dict(row)
+                return dict(row)  # type: ignore[return-value]
         rows, ql = self.get_regions(songs_only=False), q_clean.lower()
         exact = [r for r in rows if r["name"].lower() == ql]
         if exact:
@@ -87,15 +96,13 @@ class RppIndex:
             f"Song/region {query!r} not found. Available songs: {', '.join(r['name'] for r in self.get_regions(songs_only=True))}"
         )
 
-    def get_tracks(self) -> list[dict[str, Any]]:
+    def get_tracks(self) -> list[TrackDict]:
         return self._query("SELECT * FROM tracks ORDER BY idx")
 
-    def get_track_map(self) -> dict[int, dict[str, Any]]:
+    def get_track_map(self) -> dict[int, TrackDict]:
         return {r["idx"]: r for r in self.get_tracks()}
 
-    def get_fx(
-        self, track_idx: int | None = None, active_only: bool = False
-    ) -> list[dict[str, Any]]:
+    def get_fx(self, track_idx: int | None = None, active_only: bool = False) -> list[FxDict]:
         clauses = (["track_idx = ?"] if track_idx is not None else []) + (
             ["is_active = 1"] if active_only else []
         )
@@ -105,10 +112,10 @@ class RppIndex:
             [track_idx] if track_idx is not None else [],
         )
 
-    def get_sends(self) -> list[dict[str, Any]]:
+    def get_sends(self) -> list[SendDict]:
         return self._query("SELECT * FROM sends ORDER BY src_idx, dst_idx")
 
-    def get_markers_in_range(self, start_s: float, end_s: float) -> list[dict[str, Any]]:
+    def get_markers_in_range(self, start_s: float, end_s: float) -> list[MarkerDict]:
         return self._query(
             "SELECT * FROM markers WHERE pos_s >= ? AND pos_s <= ? ORDER BY pos_s",
             (start_s - 0.5, end_s + 0.5),
@@ -116,7 +123,7 @@ class RppIndex:
 
     def get_tempo_points(
         self, start_s: float | None = None, end_s: float | None = None
-    ) -> list[dict[str, Any]]:
+    ) -> list[TempoPointDict]:
         return (
             self._query("SELECT * FROM tempo_pts ORDER BY pos_s")
             if start_s is None
@@ -128,26 +135,26 @@ class RppIndex:
 
     def get_items_in_range(
         self, start_s: float, end_s: float, unmuted_only: bool = True
-    ) -> list[dict[str, Any]]:
+    ) -> list[ItemDict]:
         return self._query(
             f"SELECT * FROM items WHERE end_s > ? AND pos_s < ? {'AND muted = 0' if unmuted_only else ''} ORDER BY track_idx, pos_s",
             (start_s, end_s),
         )
 
-    def get_envelopes_in_range(self, start_s: float, end_s: float) -> list[dict[str, Any]]:
+    def get_envelopes_in_range(self, start_s: float, end_s: float) -> list[EnvelopeDict]:
         return self._query(
             "SELECT * FROM envelopes WHERE active = 1 AND point_count > 0 AND t_max >= ? AND t_min <= ? ORDER BY track_idx, env_type",
             (start_s, end_s),
         )
 
-    def get_all_envelopes(self, active_only: bool = True) -> list[dict[str, Any]]:
+    def get_all_envelopes(self, active_only: bool = True) -> list[EnvelopeDict]:
         return self._query(
             f"SELECT * FROM envelopes {'WHERE active = 1 AND point_count > 0' if active_only else ''} ORDER BY track_idx, env_type"
         )
 
     def get_envelopes_for_tracks(
         self, track_idxs: Iterable[int], active_only: bool = True
-    ) -> list[dict[str, Any]]:
+    ) -> list[EnvelopeDict]:
         tlist = sorted(set(track_idxs))
         if not tlist:
             return []
@@ -156,7 +163,7 @@ class RppIndex:
             tlist,
         )
 
-    def get_param_mods(self, track_idxs: Iterable[int] | None = None) -> list[dict[str, Any]]:
+    def get_param_mods(self, track_idxs: Iterable[int] | None = None) -> list[ParamModDict]:
         if track_idxs is None:
             return self._query("SELECT * FROM param_mods ORDER BY track_idx, fx_id")
         tlist = sorted(set(track_idxs))

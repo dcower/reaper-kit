@@ -42,6 +42,8 @@ jobs:
         run: |
           .venv/bin/ruff check src tests examples
           .venv/bin/ruff format --check src tests examples
+      - name: Type check (mypy)
+        run: .venv/bin/mypy src/reaper_kit
       - name: Verify pure-stdlib core import
         run: |
           .venv/bin/python -c "import sys; B={'numpy','scipy','soundfile','pyloudnorm','numba','torch','torchaudio','demucs','transformers'}; sys.meta_path.insert(0, type('B',(),{'find_spec':lambda s,n,p=None,t=None: (_ for _ in ()).throw(ModuleNotFoundError(n)) if n.split('.')[0] in B else None})()); import reaper_kit, reaper_kit.config, reaper_kit.rpp; print('pure-stdlib OK')"
@@ -55,24 +57,68 @@ jobs:
           uv pip install -e ".[stems]"
           .venv/bin/pytest -q tests/
 
-  test-macos:
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
-    runs-on: macos-latest
+  ysfx-native:
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Cache compiled libysfx_bridge.so
+        id: ysfx-cache
+        uses: actions/cache@v4
+        with:
+          path: src/reaper_kit/render/native/libysfx_bridge.so
+          key: ysfx-bridge-${{ runner.os }}-${{ hashFiles('src/reaper_kit/render/native/**') }}
+      - name: Build libysfx_bridge.so
+        if: steps.ysfx-cache.outputs.cache-hit != 'true'
+        run: bash src/reaper_kit/render/native/build.sh
       - uses: astral-sh/setup-uv@v4
         with:
           python-version: "3.11"
           enable-cache: true
           cache-dependency-glob: pyproject.toml
-      - name: Install package and optional extras
+      - name: Install render extra
         run: |
           uv venv
-          uv pip install -e ".[render,stems,dev]"
-      - name: Run quickstart, boundary invariants, and unit tests
+          uv pip install -e ".[render]"
+      - name: JSFXProcessor stereo smoke test
         run: |
-          .venv/bin/reaper-kit --help
-          .venv/bin/python examples/quickstart.py
-          .venv/bin/python tests/test_boundary_invariants.py
-          .venv/bin/pytest -q tests/
+          .venv/bin/python - <<'PY'
+          import math
+          import tempfile
+          from pathlib import Path
+
+          import numpy as np
+
+          from reaper_kit.render.ysfx import JSFXProcessor, find_ysfx_library, is_ysfx_available
+
+          assert is_ysfx_available(), "libysfx_bridge.so not found"
+          lib = find_ysfx_library()
+          assert lib is not None and lib.name == "libysfx_bridge.so", f"Unexpected lib: {lib}"
+
+          jsfx_src = """desc:CI Stereo Gain Smoke
+          slider1:0<-24,24,0.1>Gain (dB)
+          @slider
+          gain = 10 ^ (slider1 / 20);
+          @sample
+          spl0 *= gain;
+          spl1 *= gain;
+          """
+          with tempfile.TemporaryDirectory() as td:
+              js_path = Path(td) / "ci_gain.jsfx"
+              js_path.write_text(jsfx_src, encoding="utf-8")
+              sr = 48000
+              t = np.arange(2048, dtype=np.float32) / float(sr)
+              sig_l = 0.5 * np.sin(2.0 * math.pi * 440.0 * t)
+              sig_r = 0.3 * np.cos(2.0 * math.pi * 880.0 * t)
+              audio = np.stack([sig_l, sig_r], axis=1).astype(np.float32)
+              gain_db = -6.0
+              expected = audio * (10.0 ** (gain_db / 20.0))
+              with JSFXProcessor(js_path, sr=sr, block_size=512) as proc:
+                  proc.set_sliders({0: gain_db})
+                  assert math.isclose(proc.get_sliders()[0], gain_db, abs_tol=1e-6)
+                  out = proc.process(audio)
+              assert out.shape == audio.shape and out.dtype == np.float32
+              max_err = float(np.max(np.abs(out - expected)))
+              assert max_err < 1e-5, f"max_err={max_err}"
+              print(f"ysfx-native smoke OK: lib={lib.name} max_err={max_err:.2e}")
+          PY

@@ -12,6 +12,7 @@ from .indexer import RppIndex
 from .patcher import RppPatcher
 from .recipe import apply_patch_recipe
 from .routing import active_track_closure
+from .schema import FxDict
 
 
 def strip_fx_slots(
@@ -40,7 +41,7 @@ def strip_fx_slots(
     pmod_fx_ids = {pm["fx_id"] for pm in idx.get_param_mods() if pm["fx_id"] is not None}
     protected_fx_ids = active_env_fx_ids | pmod_fx_ids
 
-    fx_by_t: dict[int, list[dict[str, Any]]] = {}
+    fx_by_t: dict[int, list[FxDict]] = {}
     for f in idx.get_fx():
         ti = f["track_idx"]
         if track_filter is None or ti == 0 or ti in track_filter:
@@ -84,7 +85,7 @@ def strip_fx_slots(
                 if (si + 1 < len(flist) and slot_starts[si + 1] is not None)
                 else closing_line_start
             )
-            if e_pos > s_pos:
+            if e_pos is not None and e_pos > s_pos:
                 patcher.replace_span(s_pos, e_pos, b"")
                 if noop and fx["is_active"]:
                     stripped_noop += 1

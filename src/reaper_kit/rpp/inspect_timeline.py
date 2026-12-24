@@ -10,6 +10,7 @@ from typing import Any
 from .indexer import RppIndex, read_envelope_points
 from .inspect_automation import analyze_automation
 from .routing import active_track_closure, compute_song_silence_gaps, eval_env_simple, fmt_mmss
+from .schema import TrackDict
 
 # Re-export alias for API compatibility.
 _eval_env_simple = eval_env_simple
@@ -28,7 +29,7 @@ ROLE_ORDER = [
 ]
 
 
-def _classify_track_role(t: dict[str, Any], has_midi: bool) -> str:
+def _classify_track_role(t: TrackDict, has_midi: bool) -> str:
     pl, nl = t["path"].lower(), t["name"].lower()
     if any(k in pl for k in ("drum", "kick", "snare", "tom", "perc")):
         return "Drums MIDI" if has_midi else "Other"
