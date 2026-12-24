@@ -28,6 +28,7 @@ case "$UNAME_S" in
     OUT="$DIR/libysfx_bridge.so"
     LINK_FLAGS="-shared -O3"
     EXTRA_LIBS="-lpthread -ldl -lm"
+    OS_DEFS="-DEEL_TARGET_PORTABLE"
     ;;
   *)
     echo "Unsupported OS: $UNAME_S (build manually on Windows as ysfx_bridge.dll)" >&2
@@ -35,7 +36,7 @@ case "$UNAME_S" in
     ;;
 esac
 
-COMMON_DEFS="-D_FILE_OFFSET_BITS=64 -DYSFX_NO_GFX -DYSFX_NO_FTS -DWDL_FFT_REALSIZE=8 -DWDL_LINEPARSE_ATOF=ysfx_wdl_atof -DNSEEL_ATOF=ysfx_wdl_atof"
+COMMON_DEFS="-D_FILE_OFFSET_BITS=64 -DYSFX_NO_GFX -DYSFX_NO_FTS -DWDL_FFT_REALSIZE=8 -DWDL_LINEPARSE_ATOF=ysfx_wdl_atof -DNSEEL_ATOF=ysfx_wdl_atof ${OS_DEFS:-}"
 COMMON_INC="-I$YSFX/include -I$YSFX/sources -I$YSFX/thirdparty/WDL/source -I$YSFX/thirdparty/dr_libs"
 CFLAGS="-O3 -fPIC -fsigned-char $COMMON_DEFS $COMMON_INC"
 CXXFLAGS="-O3 -std=c++17 -fPIC -fsigned-char $COMMON_DEFS $COMMON_INC"

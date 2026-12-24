@@ -168,7 +168,7 @@ def run_jsfx_automated(
         n_ch = x64.shape[1]
         pdc = proc.pdc_delay
         if pdc > 0:
-            in_buf = np.zeros((n_frames + pdc, n_ch), dtype=np.float64)
+            in_buf: np.ndarray = np.zeros((n_frames + pdc, n_ch), dtype=np.float64)
             in_buf[:n_frames] = x64
         else:
             in_buf = x64

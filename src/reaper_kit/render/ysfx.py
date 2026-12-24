@@ -333,7 +333,7 @@ class JSFXProcessor:
 
         pdc = self.pdc_delay if compensate_pdc else 0
         if pdc > 0:
-            in_buf = np.zeros((n_frames + pdc, n_ch), dtype=np.float64)
+            in_buf: np.ndarray = np.zeros((n_frames + pdc, n_ch), dtype=np.float64)
             in_buf[:n_frames] = arr
         else:
             in_buf = np.ascontiguousarray(arr, dtype=np.float64)
