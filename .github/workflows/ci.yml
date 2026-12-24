@@ -23,6 +23,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           enable-cache: true
+          cache-dependency-glob: pyproject.toml
       - name: Repo hygiene check
         run: |
           bad=$(git ls-files | grep -E '\.(rpp|wav|flac|aiff?|dylib|so|dll)$|(^|/)\.DS_Store$|(^|/)\.venv/' || true)
@@ -64,6 +65,7 @@ jobs:
         with:
           python-version: "3.11"
           enable-cache: true
+          cache-dependency-glob: pyproject.toml
       - name: Install package and optional extras
         run: |
           uv venv
