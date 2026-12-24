@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+*.dylib
+*.so
+*.dll
+*.o
+src/reaper_kit/render/native/obj/
+src/reaper_kit/render/native/ysfx/

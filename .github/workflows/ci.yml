@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python-version: ["3.11"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install package and optional extras
+        run: |
+          uv venv
+          uv pip install -e ".[render,stems,dev]"
+      - name: Check CLI entrypoint
+        run: .venv/bin/reaper-kit --help
+      - name: Run quickstart example
+        run: .venv/bin/python examples/quickstart.py
+      - name: Run boundary invariants and unit tests
+        run: |
+          .venv/bin/python tests/test_boundary_invariants.py
+          .venv/bin/pytest -q tests/
