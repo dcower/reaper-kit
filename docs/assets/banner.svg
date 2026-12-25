@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-label="reaper-kit R4-T2 — VHS Sleeve Banner">
+  <defs>
+    <clipPath id="da-reaper_kit-r4t2-clip">
+      <rect x="2" y="2" width="756" height="176" rx="14"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#da-reaper_kit-r4t2-clip)">
+    <rect x="2" y="2" width="756" height="176" rx="14" fill="#161614"/>
+    <!-- Subtle matte sleeve band panel on left spine -->
+    <rect x="2" y="2" width="38" height="176" fill="#1b1b18"/>
+    <line x1="40" y1="2" x2="40" y2="178" stroke="#3d3b36" stroke-width="1"/>
+    <!-- Swept 5-band VHS rainbow stripes -->
+    <polygon points="428,180 445.5,180 541.5,0 524,0" fill="#e0483d"/>
+    <polygon points="447.5,180 465,180 561,0 543.5,0" fill="#f08a2b"/>
+    <polygon points="467,180 484.5,180 580.5,0 563,0" fill="#eab93c"/>
+    <polygon points="486.5,180 504,180 600,0 582.5,0" fill="#34a886"/>
+    <polygon points="506,180 523.5,180 619.5,0 602,0" fill="#3b7be0"/>
+    <!-- Crisp diagonal shadow cutout accent -->
+    <polygon points="525.5,180 760,180 760,0 621.5,0" fill="#131311"/>
+    <!-- Top & bottom technical rule lines kissing red diagonal stripe cleanly -->
+    <line x1="40" y1="36" x2="504.8" y2="36" stroke="#292825" stroke-width="1"/>
+    <line x1="40" y1="142" x2="448.27" y2="142" stroke="#292825" stroke-width="1"/>
+    <!-- Left spine vertical metadata -->
+    <text x="23.5" y="54" font-family="'SF Mono', 'IBM Plex Mono', Menlo, Monaco, Consolas, monospace" font-size="8.2" font-weight="600" letter-spacing="1.6" fill="#8a867c" text-anchor="middle" transform="rotate(-90 23.5 54)">RK-120</text>
+  <rect x="15" y="108" width="12" height="7.5" rx="1" fill="#e0483d" opacity="0.92"/>
+  <rect x="15" y="119" width="12" height="7.5" rx="1" fill="#f08a2b" opacity="0.92"/>
+  <rect x="15" y="130" width="12" height="7.5" rx="1" fill="#eab93c" opacity="0.92"/>
+  <rect x="15" y="141" width="12" height="7.5" rx="1" fill="#34a886" opacity="0.92"/>
+  <rect x="15" y="152" width="12" height="7.5" rx="1" fill="#3b7be0" opacity="0.92"/>
+    <!-- Eyebrow -->
+    <text x="60" y="24" font-family="'SF Mono', 'IBM Plex Mono', Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="500" letter-spacing="1.6" fill="#b9b5ab">SERIES 03 // .RPP SDK</text>
+    <!-- Right emblem circular sleeve window -->
+    <circle cx="648" cy="90" r="64" fill="#161614" stroke="#3d3b36" stroke-width="1.6"/>
+    <circle cx="648" cy="90" r="59" fill="#121210" stroke="#292825" stroke-width="1"/>
+    <line x1="615.5" y1="121.5" x2="674.5" y2="62.5" stroke="#121210" stroke-width="6.8" stroke-linecap="round"/>
+    <line x1="615.5" y1="121.5" x2="674.5" y2="62.5" stroke="#eceae4" stroke-width="2.9" stroke-linecap="round"/>
+    <path d="M679.5,68.2 C660.5,34.5 621.5,39.5 605.2,74 C620.8,52.5 652,49.2 670.8,70.8 Z" fill="#121210" stroke="#121210" stroke-width="4.2" stroke-linejoin="round"/>
+    <path d="M679.5,68.2 C660.5,34.5 621.5,39.5 605.2,74 C620.8,52.5 652,49.2 670.8,70.8 Z" fill="#eceae4"/>
+    <path d="M674.8,67.8 C656.8,42 624.5,45.5 610.8,69.5" fill="none" stroke="#161614" stroke-width="1.05" stroke-linecap="round" opacity="0.34"/>
+    <line x1="668.62" y1="64.42" x2="672.58" y2="68.38" stroke="#121210" stroke-width="1.5" stroke-linecap="butt"/>
+    <polygon points="648,62 671,89 648,116 625,89" fill="#161614" stroke="#eceae4" stroke-width="2.0" stroke-linejoin="round"/>
+    <polygon points="648,67.5 666,89 648,110.5 630,89" fill="none" stroke="#3d3b36" stroke-width="1.0" stroke-linejoin="round"/>
+    <rect x="636" y="84" width="3.2" height="10" rx="1.6" fill="#e0483d"/>
+    <rect x="641.2" y="80" width="3.2" height="18" rx="1.6" fill="#f08a2b"/>
+    <rect x="646.4" y="76.5" width="3.2" height="25" rx="1.6" fill="#eab93c"/>
+    <rect x="651.6" y="80" width="3.2" height="18" rx="1.6" fill="#34a886"/>
+    <rect x="656.8" y="84" width="3.2" height="10" rx="1.6" fill="#3b7be0"/>
+    <polygon points="648,50.9 650.75,55 648,59.1 645.25,55" fill="#eab93c"/>
+    <circle cx="648" cy="121.5" r="2.0" fill="#eceae4" opacity="0.88"/>
+    <!-- Top-right corner index pill -->
+    <rect x="706" y="13" width="38" height="17" rx="3" fill="#161614" fill-opacity="0.88" stroke="#3d3b36" stroke-width="1"/>
+    <text x="725" y="24.5" font-family="'SF Mono', 'IBM Plex Mono', Menlo, Monaco, Consolas, monospace" font-size="8.5" font-weight="600" letter-spacing="0.8" fill="#eceae4" text-anchor="middle">03</text>
+    <!-- Main editorial serif wordmark with subtle RGB chroma fringe -->
+  <text x="61.3" y="96.3" font-family="Georgia, 'Times New Roman', serif" font-size="48" font-weight="500" letter-spacing="-1.0" fill="#3b7be0" opacity="0.46" aria-hidden="true">reaper-kit</text>
+  <text x="58.7" y="95.7" font-family="Georgia, 'Times New Roman', serif" font-size="48" font-weight="500" letter-spacing="-1.0" fill="#e0483d" opacity="0.46" aria-hidden="true">reaper-kit</text>
+  <text x="60" y="96" font-family="Georgia, 'Times New Roman', serif" font-size="48" font-weight="500" letter-spacing="-1.0" fill="#eceae4">reaper-kit</text>
+    <!-- Concise subtitle -->
+    <text x="61" y="123" font-family="'SF Mono', 'IBM Plex Mono', Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#b9b5ab" letter-spacing="0.15">Pure-Python .rpp SDK &amp; headless renderer</text>
+    <!-- Bottom cassette-sleeve technical footer -->
+    <text x="60" y="162" font-family="'SF Mono', 'IBM Plex Mono', Menlo, Monaco, Consolas, monospace" font-size="9.2" letter-spacing="1.15" fill="#8a867c">HI-FI STEREO · CrO2 · .RPP / YSFX · MIT</text>
+    <rect x="348" y="150" width="54" height="17" rx="3" fill="#21201d" stroke="#3d3b36" stroke-width="0.9"/>
+    <text x="375" y="161.5" font-family="'SF Mono', 'IBM Plex Mono', Menlo, Monaco, Consolas, monospace" font-size="8.2" font-weight="600" letter-spacing="0.9" fill="#b9b5ab" text-anchor="middle">STDLIB</text>
+    <!-- Subtle top sleeve specular edge -->
+    <line x1="16" y1="3" x2="744" y2="3" stroke="#ffffff" stroke-width="1" opacity="0.06"/>
+  </g>
+  <rect x="2" y="2" width="756" height="176" rx="14" fill="none" stroke="#3d3b36" stroke-width="1.2"/>
+</svg>

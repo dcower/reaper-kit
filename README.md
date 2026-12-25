@@ -1,8 +1,24 @@
-# `reaper-kit`
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="reaper-kit" width="760">
+</p>
+
+<p align="center">
+  <a href="https://github.com/dcower/reaper-kit/actions/workflows/ci.yml"><img src="https://github.com/dcower/reaper-kit/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.10%E2%80%933.12-3b7be0" alt="Python 3.10–3.12"></a>
+  <a href="#dependency-tier-matrix"><img src="https://img.shields.io/badge/core-pure--stdlib-34a886" alt="Pure-Stdlib Core"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-eab93c" alt="MIT License"></a>
+</p>
 
 Standalone Python library and CLI for inspecting, linting, patching, splicing, freezing, and headlessly rendering REAPER (`.rpp`) projects.
 
-Part of the open-source audio tooling ecosystem alongside [`dcower/mix-alchemist`](https://github.com/dcower/mix-alchemist) and [`dcower/dsp-graph`](https://github.com/dcower/dsp-graph).
+## Ecosystem
+
+| Repository | Role |
+|---|---|
+| [`dcower/mix-alchemist`](https://github.com/dcower/mix-alchemist) | Multitrack mixing and mastering engine (re-exports `reaper-kit` at `mix_alchemist.reaper`) |
+| [`dcower/dsp-graph`](https://github.com/dcower/dsp-graph) | Audio DSP graph compiler emitting real-time REAPER JSFX plugins |
+| [`dcower/reaper-kit`](https://github.com/dcower/reaper-kit) | Pure-Python `.rpp` SDK, pre-bus stem freeze planner, and headless renderer *(this repo)* |
+| [`dcower/mix-alchemist-site`](https://github.com/dcower/mix-alchemist-site) | Interactive browser A/B showcase and explainer |
 
 ## Highlights
 
@@ -10,6 +26,16 @@ Part of the open-source audio tooling ecosystem alongside [`dcower/mix-alchemist
 - **Headless stem-graph renderer (`reaper_kit.render`)**: ReaEQ SOS cascade, ReaComp (optional `numba` JIT with pure-NumPy fallback), REAPER envelopes, `ysfx` JSFX host, section-major parallel `Renderer`, and `MasterSession`.
 - **Pre-bus stem freezing (`reaper_kit.stems`)**: Song-agnostic DAG min-cut freeze planner (`AutoDagPartitionStrategy`), content-addressed SHA-256 staleness tracking, and multi-bus loudness/width/punch metering.
 - **Permissive licensing**: Core library uses MIT-licensed Python code and optional Apache-2.0 `jpcima/ysfx` native bridge source.
+
+## Dependency-Tier Matrix
+
+| Install Target | Subpackages | Dependencies | Capabilities |
+|---|---|---|---|
+| `reaper-kit` | `config`, `rpp`, `cli` | **Pure stdlib** (`dependencies = []`) | Streaming SQLite `.rpp` indexing, lossless patching, splicing, recipe linting, bloat/routing/FX audits |
+| `reaper-kit[render]` | `render` | `numpy`, `scipy`, `soundfile` *(opt. `ysfx` bridge)* | Headless DSP graph rendering (`Renderer`, `MasterSession`), ReaEQ/ReaComp, REAPER envelopes, JSFX hosting |
+| `reaper-kit[stems]` | `stems` | `numpy`, `scipy`, `soundfile`, `pyloudnorm` | `AutoDagPartitionStrategy` DAG min-cut freeze planning, SHA-256 staleness manifest, bus metering |
+| `reaper-kit[numba]` | `render` *(accel)* | `numba` | JIT acceleration for ReaComp dynamics processing |
+| `reaper-kit[dev]` | — | `pytest`, `ruff`, `mypy` | Test suite, linting, and type checking |
 
 ## Installation
 
@@ -52,13 +78,51 @@ apply_patch_recipe("session.rpp", "session_out.rpp", recipe)
 ## CLI (`reaper-kit`)
 
 ```bash
+# Inspect album overview, songs, routing, FX, MIDI, and bloat
 reaper-kit inspect album session.rpp
+
+# Diff two .rpp snapshots (tracks, FX chains, parameters, sends)
+reaper-kit inspect diff session_v1.rpp session_v2.rpp
+
+# Lint a JSON patch recipe against protection policy & blast-radius rules
 reaper-kit lint recipe.json --rpp session.rpp --strict
+
+# Apply a patch recipe non-destructively (dry-run preview first)
 reaper-kit patch session.rpp session_out.rpp --recipe recipe.json --dry-run
+
+# Build a track-index-preserving slim clone for a single song
 reaper-kit slim session.rpp session_slim.rpp --song "Track 01"
+
+# Plan pre-bus stem freezing and headlessly render a window
 reaper-kit freeze plan session.rpp --out freeze_plan.json
 reaper-kit render frozen_mix.rpp --start 0 --dur 5 --out preview.wav
 ```
+
+<details>
+<summary>All <code>reaper-kit inspect</code> subcommands</summary>
+
+| Subcommand | Description |
+|---|---|
+| `inspect album <rpp>` | Full album overview (regions, duration, track counts) |
+| `inspect diff <old_rpp> <new_rpp>` | Diff two `.rpp` snapshots |
+| `inspect song <rpp> <song>` | Single-song track, item, and region summary |
+| `inspect routing <rpp> [song]` | Send/receive graph and bus topology |
+| `inspect audit <rpp> [song]` | Mix hygiene and configuration audit |
+| `inspect bloat <rpp> [song]` | Byte-budget and media directory bloat audit (`--no-media-scan`) |
+| `inspect automation <rpp> <song>` | Track and FX envelope inventory |
+| `inspect eq-stack <rpp> <song> [track]` | Stacked EQ band summary across signal path |
+| `inspect gain-stage <rpp> <song> [track]` | Fader, trim, and clip-gain staging table |
+| `inspect arrangement <rpp> <song>` | Role-based arrangement heatmap (`--step 15.0`) |
+| `inspect fx <rpp> [song]` | Deep FX decoder inspection (`--track`, `--plugin`) |
+| `inspect matrix <rpp>` | Cross-song shared-bus safety matrix (`--blast`) |
+| `inspect midi-cc <rpp> [song]` | MIDI CC lane summary |
+| `inspect midi-drums <rpp> <song>` | MIDI drum note and velocity breakdown |
+| `inspect stretch <rpp> [song]` | Playrate and stretch-marker audit (`--min-ratio 1.5`) |
+| `inspect stereo <rpp> [song]` | Panning and stereo width configuration |
+| `inspect meter <rpp> [song]` | Track and master metering setup |
+| `inspect stem-plan <rpp> <song>` | Candidate stem export grouping |
+
+</details>
 
 ## Architecture
 
