@@ -126,6 +126,14 @@ reaper-kit render frozen_mix.rpp --start 0 --dur 5 --out preview.wav
 
 ## Architecture
 
+<p align="center">
+  <img src="docs/assets/architecture.svg" alt="reaper-kit Architecture" width="100%">
+</p>
+
+<p align="center">
+  <sub><strong>Figure 1.</strong> End-to-end <code>reaper-kit</code> systems architecture: (1) zero-dependency pure-stdlib <code>.rpp</code> streaming SQLite byte-offset indexing, policy-guarded lossless patching, chunk codecs, and 18 CLI inspectors; (2) song-agnostic DAG min-cut stem freezing with SHA-256 staleness tracking and multi-bus metering; and (3) level-wave parallel headless rendering with prefix/premaster LRU caching, ReaEQ/ReaComp/envelope DSP, optional C++ <code>ysfx_bridge</code> JSFX hosting, and <code>MasterSession</code> fast-path sweeps.</sub>
+</p>
+
 | Subpackage | Dependencies | Purpose |
 |---|---|---|
 | `reaper_kit.config` | stdlib | `ProtectionPolicy`, `PluginRegistry`, `JsfxSearchPath`, `ChunkCodecRegistry` |

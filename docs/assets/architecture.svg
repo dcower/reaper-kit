@@ -1,0 +1,677 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1780 1084" width="1780" height="1084" role="img" aria-label="reaper-kit Systems Architecture">
+  <defs>
+    <style>
+      .fig-title { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size: 21px; font-weight: 800; letter-spacing: -0.4px; fill: #17202A; }
+      .fig-cap { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size: 11.2px; font-weight: 450; fill: #52606D; }
+      .step-num { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size: 10.5px; font-weight: 800; fill: #FFFFFF; }
+      .stage-hdr { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size: 12px; font-weight: 800; letter-spacing: 0.3px; }
+      .hero-hdr { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size: 13.5px; font-weight: 800; letter-spacing: 0.25px; }
+      .card-hdr { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size: 12px; font-weight: 750; }
+      .sub-hdr { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size: 11.2px; font-weight: 750; }
+      .micro-hdr { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size: 9.2px; font-weight: 700; }
+      .micro-lbl { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size: 8.8px; font-weight: 600; fill: #52606D; }
+      .axis-xs { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size: 8.2px; font-weight: 550; fill: #768390; }
+      .axis-xxs { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size: 7.3px; font-weight: 700; }
+      .pill-w { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size: 9.1px; font-weight: 700; fill: #FFFFFF; }
+      .mono-hdr { font-family: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace; font-size: 12.8px; font-weight: 700; }
+      .mono-inline { font-family: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace; font-size: 10.4px; font-weight: 650; fill: #165041; }
+      .mono-sm { font-family: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace; font-size: 9.6px; font-weight: 650; }
+      .mono-xs { font-family: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace; font-size: 8.5px; font-weight: 650; }
+      .mono-xxs { font-family: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace; font-size: 7.6px; font-weight: 650; }
+    </style>
+
+    <filter id="card-shadow" x="-3%" y="-3%" width="106%" height="108%">
+      <feDropShadow dx="0" dy="1.8" stdDeviation="2.8" flood-color="#17202A" flood-opacity="0.045"/>
+    </filter>
+    <filter id="hero-shadow" x="-2%" y="-2%" width="104%" height="106%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="4.5" flood-color="#184568" flood-opacity="0.065"/>
+    </filter>
+
+    <!-- Markers -->
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
+      <path d="M 0 1.3 L 9.2 5 L 0 8.7 z" fill="#17202A"/>
+    </marker>
+    <marker id="arr-ink-sm" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse">
+      <path d="M 0 1.3 L 9.2 5 L 0 8.7 z" fill="#17202A"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
+      <path d="M 0 1.3 L 9.2 5 L 0 8.7 z" fill="#235E8A"/>
+    </marker>
+    <marker id="arr-blue-sm" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.3 L 9.2 5 L 0 8.7 z" fill="#235E8A"/>
+    </marker>
+    <marker id="arr-vio" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="6.6" markerHeight="6.6" orient="auto-start-reverse">
+      <path d="M 0 1.3 L 9.2 5 L 0 8.7 z" fill="#564998"/>
+    </marker>
+    <marker id="arr-vio-sm" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.3 L 9.2 5 L 0 8.7 z" fill="#564998"/>
+    </marker>
+    <marker id="arr-amb" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="6.6" markerHeight="6.6" orient="auto-start-reverse">
+      <path d="M 0 1.3 L 9.2 5 L 0 8.7 z" fill="#B5621E"/>
+    </marker>
+    <marker id="arr-amb-sm" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.3 L 9.2 5 L 0 8.7 z" fill="#B5621E"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
+      <path d="M 0 1.3 L 9.2 5 L 0 8.7 z" fill="#226F5B"/>
+    </marker>
+    <marker id="arr-em-sm" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.3 L 9.2 5 L 0 8.7 z" fill="#226F5B"/>
+    </marker>
+    <marker id="arr-rose" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="7.0" markerHeight="7.0" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#BA322D"/>
+    </marker>
+    <marker id="arr-rose-sm" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#BA322D"/>
+    </marker>
+  </defs>
+
+  <!-- Pure Crisp White Canvas -->
+  <rect x="0.75" y="0.75" width="1778.5" height="1082.5" rx="12" fill="#FFFFFF" stroke="#D6DDE5" stroke-width="1.5"/>
+
+  <!-- Clean Editorial Header (Zero decorative badge clutter) -->
+  <text x="30" y="36" class="fig-title">reaper-kit: Systems Architecture</text>
+  <text x="30" y="55" class="fig-cap">Pure-stdlib REAPER <tspan class="mono-inline">.rpp</tspan> indexing and lossless byte-span patching, DAG min-cut stem freezing, and parallel headless stem-graph rendering.</text>
+  <line x1="28" y1="68" x2="1752" y2="68" stroke="#D6DDE5" stroke-width="1.15"/>
+
+  <!-- ==================== BAND 1: PURE-STDLIB .rpp CORE ==================== -->
+  <rect x="28" y="82" width="1724" height="290" rx="11" fill="#EDF6F3" fill-opacity="0.48" stroke="#9ACBB9" stroke-width="1.2"/>
+  <circle cx="50" cy="102" r="10.5" fill="#17202A"/>
+  <text x="50" y="105.8" text-anchor="middle" class="step-num">1</text>
+  <text x="68" y="106.5" class="stage-hdr" fill="#17202A">PURE-STDLIB <tspan class="mono-hdr" style="font-size:12px" fill="#165041">.rpp</tspan> CORE</text>
+  <text x="252" y="106.5" class="mono-sm" fill="#165041">reaper_kit.rpp</text>
+  <text x="1736" y="106" text-anchor="end" class="mono-xs" fill="#52606D">stdlib only (dependencies = [])</text>
+  <g filter="url(#card-shadow)">
+    <path d="M 51 120 L 198 120 L 216 138 L 216 349 Q 216 356 209 356 L 51 356 Q 44 356 44 349 L 44 127 Q 44 120 51 120 Z" fill="#FFFFFF" stroke="#9ACBB9" stroke-width="1.35"/>
+    <path d="M 198 120 L 198 135 Q 198 138 201 138 L 216 138 Z" fill="#D0EAE1" stroke="#9ACBB9" stroke-width="1.05"/>
+  </g>
+  <text x="56" y="140" class="card-hdr" fill="#17202A">Input Project</text>
+  <text x="56" y="154" class="mono-sm" fill="#165041">session.rpp</text>
+  <rect x="54" y="164" width="152" height="160" rx="5" fill="#F8FAFC" stroke="#D6DDE5" stroke-width="0.9"/>
+  <text x="61" y="179" class="mono-xxs" fill="#768390">0x0000</text>
+  <text x="102" y="179" class="mono-xxs" fill="#52606D">&lt;REAPER_PROJECT</text>
+  <rect x="58" y="185" width="144" height="14" rx="2.5" fill="#EDF6F3"/>
+  <text x="61" y="195.5" class="mono-xxs" fill="#768390">0x01A4</text>
+  <text x="102" y="195.5" class="mono-xxs" fill="#165041"> &lt;TRACK {GUID}</text>
+  <rect x="58" y="201.5" width="144" height="14" rx="2.5" fill="#FDF5EC"/>
+  <text x="61" y="212" class="mono-xxs" fill="#768390">0x04F0</text>
+  <text x="102" y="212" class="mono-xxs" fill="#8C4812">  &lt;FXCHAIN</text>
+  <rect x="58" y="218" width="144" height="14" rx="2.5" fill="#FDF5EC"/>
+  <text x="61" y="228.5" class="mono-xxs" fill="#768390">0x0820</text>
+  <text x="102" y="228.5" class="mono-xxs" fill="#8C4812">   &lt;VST ReaEQ</text>
+  <rect x="58" y="234.5" width="144" height="14" rx="2.5" fill="#FBF0EF"/>
+  <text x="61" y="245" class="mono-xxs" fill="#768390">0x12C8</text>
+  <text x="102" y="245" class="mono-xxs" fill="#92221E">   &lt;JS slider</text>
+  <rect x="58" y="251" width="144" height="14" rx="2.5" fill="#F2F0FA"/>
+  <text x="61" y="261.5" class="mono-xxs" fill="#768390">0x1900</text>
+  <text x="102" y="261.5" class="mono-xxs" fill="#3E3375">  AUXRECV 3</text>
+  <rect x="58" y="267.5" width="144" height="14" rx="2.5" fill="#EEF5FA"/>
+  <text x="61" y="278" class="mono-xxs" fill="#768390">0x28A0</text>
+  <text x="102" y="278" class="mono-xxs" fill="#184568">  &lt;ITEM ...&gt;</text>
+  <rect x="58" y="284" width="144" height="14" rx="2.5" fill="#EEF5FA"/>
+  <text x="61" y="294.5" class="mono-xxs" fill="#768390">0x34C0</text>
+  <text x="102" y="294.5" class="mono-xxs" fill="#184568">  &lt;VOLENV2</text>
+  <text x="61" y="311" class="mono-xxs" fill="#768390">0x3E10</text>
+  <text x="102" y="311" class="mono-xxs" fill="#52606D"> &gt;</text>
+  <text x="130.0" y="342" text-anchor="middle" class="axis-xs" fill="#52606D">Raw bytes (CRLF/LF preserved)</text>
+  <line x1="216" y1="238" x2="243" y2="238" stroke="#17202A" stroke-width="2.0" marker-end="url(#arr-ink)"/>
+  <text x="230" y="230" text-anchor="middle" class="axis-xs" fill="#2E3B47">stream</text>
+  <rect x="246" y="118" width="390" height="240" rx="8" fill="#FFFFFF" stroke="#B8C4D1" stroke-width="1.15" filter="url(#card-shadow)"/>
+  <text x="258" y="137" class="sub-hdr" fill="#17202A">Streaming Scanner &#x2192; SQLite <tspan class="mono-sm" fill="#165041">RppIndex</tspan></text>
+  <text x="624" y="137" text-anchor="end" class="mono-xs" fill="#52606D">O(N) 1-pass</text>
+  <line x1="256" y1="147" x2="626" y2="147" stroke="#D6DDE5" stroke-width="0.85"/>
+  <rect x="256" y="155" width="198" height="172" rx="6" fill="#F8FAFC" stroke="#D6DDE5" stroke-width="0.9"/>
+<g><path d="M 264.5 168 L 264.5 179.5 A 8.5 3.2 0 0 0 281.5 179.5 L 281.5 168 Z" fill="#EDF6F3" stroke="#165041" stroke-width="1.2"/><ellipse cx="273" cy="168" rx="8.5" ry="3.2" fill="#FFFFFF" stroke="#165041" stroke-width="1.2"/><path d="M 264.5 173.75 A 8.5 3.2 0 0 0 281.5 173.75" fill="none" stroke="#165041" stroke-width="0.9" opacity="0.7"/></g>
+  <text x="287" y="172" class="micro-hdr" fill="#165041">SQLite Byte-Span Index</text>
+  <text x="287" y="182.5" class="axis-xs" fill="#768390">table [byte_start, byte_end)</text>
+  <line x1="262" y1="189" x2="448" y2="189" stroke="#D6DDE5" stroke-width="0.8"/>
+  <rect x="504" y="155" width="122" height="172" rx="6" fill="#F8FAFC" stroke="#D6DDE5" stroke-width="0.9"/>
+  <text x="565.0" y="169" text-anchor="middle" class="micro-hdr" fill="#2E3B47">Raw .rpp File</text>
+  <text x="565.0" y="179.5" text-anchor="middle" class="axis-xs" fill="#768390">exact byte pointers</text>
+  <rect x="530" y="188" width="70" height="128" rx="4" fill="#FFFFFF" stroke="#B8C4D1" stroke-width="1"/>
+  <text x="526" y="195" text-anchor="end" class="mono-xxs" fill="#768390">0</text>
+  <text x="526" y="316" text-anchor="end" class="mono-xxs" fill="#768390">EOF</text>
+  <rect x="262" y="197" width="186" height="25" rx="4" fill="#EDF6F3" stroke="#9ACBB9" stroke-width="0.85"/>
+  <text x="268" y="212.5" class="mono-xs" fill="#226F5B">tracks</text>
+  <text x="443" y="212.5" text-anchor="end" class="mono-xxs" fill="#2E3B47">[0x01A4, 0x3E10)</text>
+  <rect x="532" y="205.92" width="66" height="92.16" rx="2.5" fill="#EDF6F3" stroke="#226F5B" stroke-width="1" stroke-dasharray="3 1.5"/>
+  <path d="M 448 209.5 C 474 209.5, 506 212.92, 532 212.92" fill="none" stroke="#226F5B" stroke-width="1.2" opacity="0.85" marker-end="url(#arr-ink-sm)"/>
+  <rect x="262" y="228" width="186" height="25" rx="4" fill="#FDF5EC" stroke="#E5BE8F" stroke-width="0.85"/>
+  <text x="268" y="243.5" class="mono-xs" fill="#B5621E">fx</text>
+  <text x="443" y="243.5" text-anchor="end" class="mono-xxs" fill="#2E3B47">[0x04F0, 0x1890)</text>
+  <rect x="537" y="218.72" width="56" height="30.72" rx="2.5" fill="#FDF5EC" stroke="#B5621E" stroke-width="1.15"/>
+  <text x="565.0" y="236.88" text-anchor="middle" class="axis-xxs" fill="#B5621E">fx</text>
+  <path d="M 448 240.5 C 474 240.5, 510 234.08, 536 234.08" fill="none" stroke="#B5621E" stroke-width="1.2" opacity="0.85" marker-end="url(#arr-ink-sm)"/>
+  <rect x="262" y="259" width="186" height="25" rx="4" fill="#F2F0FA" stroke="#BEB5E5" stroke-width="0.85"/>
+  <text x="268" y="274.5" class="mono-xs" fill="#564998">sends</text>
+  <text x="443" y="274.5" text-anchor="end" class="mono-xxs" fill="#2E3B47">[0x1900, 0x1B20)</text>
+  <rect x="537" y="252" width="56" height="12.8" rx="2.5" fill="#F2F0FA" stroke="#564998" stroke-width="1.15"/>
+  <text x="565.0" y="261.2" text-anchor="middle" class="axis-xxs" fill="#564998">sends</text>
+  <path d="M 448 271.5 C 474 271.5, 510 258.4, 536 258.4" fill="none" stroke="#564998" stroke-width="1.2" opacity="0.85" marker-end="url(#arr-ink-sm)"/>
+  <rect x="262" y="290" width="186" height="25" rx="4" fill="#EEF5FA" stroke="#A9CAE3" stroke-width="0.85"/>
+  <text x="268" y="305.5" class="mono-xs" fill="#235E8A">items/env</text>
+  <text x="443" y="305.5" text-anchor="end" class="mono-xxs" fill="#2E3B47">[0x28A0, 0x3B40)</text>
+  <rect x="537" y="269.92" width="56" height="23.04" rx="2.5" fill="#EEF5FA" stroke="#235E8A" stroke-width="1.15"/>
+  <text x="565.0" y="284.24" text-anchor="middle" class="axis-xxs" fill="#235E8A">items/env</text>
+  <path d="M 448 302.5 C 474 302.5, 510 281.44, 536 281.44" fill="none" stroke="#235E8A" stroke-width="1.2" opacity="0.85" marker-end="url(#arr-ink-sm)"/>
+  <text x="441.0" y="348" text-anchor="middle" class="micro-lbl" fill="#52606D">Direct byte-span indexing into raw .rpp (no full-DOM rewrite)</text>
+  <line x1="636" y1="238" x2="665" y2="238" stroke="#17202A" stroke-width="2.0" marker-end="url(#arr-ink)"/>
+  <text x="651" y="230" text-anchor="middle" class="axis-xs" fill="#2E3B47">spans</text>
+  <rect x="668" y="118" width="532" height="240" rx="8" fill="#FFFFFF" stroke="#B8C4D1" stroke-width="1.15" filter="url(#card-shadow)"/>
+  <text x="680" y="137" class="sub-hdr" fill="#17202A">Lossless Byte-Span Patcher &amp; Splicer (<tspan class="mono-sm" fill="#165041">RppPatcher</tspan>)</text>
+  <text x="1188" y="137" text-anchor="end" class="mono-xs" fill="#52606D">splice_rpp_byte_spans</text>
+  <line x1="678" y1="147" x2="1190" y2="147" stroke="#D6DDE5" stroke-width="0.85"/>
+  <rect x="680" y="154" width="264" height="92" rx="6" fill="#FBF0EF" fill-opacity="0.72" stroke="#E2A9A5" stroke-width="1.1"/>
+<g transform="translate(701,176)"><path d="M 0 -10.5 L 8.5 -7.2 L 8.5 -0.8 C 8.5 5.2 4.4 9.0 0 11.0 C -4.4 9.0 -8.5 5.2 -8.5 -0.8 L -8.5 -7.2 Z" fill="#FFFFFF" stroke="#BA322D" stroke-width="1.45" stroke-linejoin="round"/><path d="M -2.5 -0.6 L -2.5 -2.8 A 2.5 2.5 0 0 1 2.5 -2.8 L 2.5 -0.6" fill="none" stroke="#BA322D" stroke-width="1.3" stroke-linecap="round"/><rect x="-3.8" y="-0.6" width="7.6" height="5.6" rx="1.3" fill="#BA322D"/><circle cx="0" cy="2.2" r="0.9" fill="#FFFFFF"/></g>
+  <text x="718" y="173" class="micro-hdr" fill="#92221E">Policy Linter &amp; Structural Guards</text>
+  <text x="718" y="185" class="mono-xxs" fill="#52606D">ProtectionPolicy / lint_recipe</text>
+  <rect x="690" y="196" width="118" height="18" rx="4" fill="#FFFFFF" stroke="#E2A9A5" stroke-width="0.85"/>
+  <text x="749.0" y="208" text-anchor="middle" class="axis-xs" fill="#92221E">Artist FX Lock</text>
+  <rect x="814" y="196" width="120" height="18" rx="4" fill="#FFFFFF" stroke="#E2A9A5" stroke-width="0.85"/>
+  <text x="874.0" y="208" text-anchor="middle" class="axis-xs" fill="#92221E">&lt; / &gt; Chunk Balance</text>
+  <rect x="690" y="220" width="244" height="18" rx="4" fill="#FFFFFF" stroke="#E2A9A5" stroke-width="0.85"/>
+  <text x="812.0" y="232" text-anchor="middle" class="axis-xs" fill="#92221E">BlastRadiusError (shared-bus guard)</text>
+  <rect x="680" y="254" width="264" height="92" rx="6" fill="#FDF5EC" fill-opacity="0.72" stroke="#E5BE8F" stroke-width="1.1"/>
+  <text x="690" y="270" class="micro-hdr" fill="#8C4812">Chunk Codecs</text>
+  <text x="934" y="270" text-anchor="end" class="mono-xxs" fill="#52606D">decoders_cockos / jsfx</text>
+  <text x="690" y="288" class="axis-xs" fill="#2E3B47">ReaEQ 3-block Base64:</text>
+  <rect x="690" y="294" width="42" height="17" rx="3" fill="#FFFFFF" stroke="#B5621E" stroke-width="0.9"/>
+  <text x="711.0" y="305.5" text-anchor="middle" class="mono-xxs" fill="#8C4812">hdr</text>
+  <rect x="736" y="294" width="98" height="17" rx="3" fill="#FFFFFF" stroke="#B5621E" stroke-width="0.9"/>
+  <text x="785.0" y="305.5" text-anchor="middle" class="mono-xxs" fill="#8C4812">bands (f,g,Q)</text>
+  <rect x="838" y="294" width="40" height="17" rx="3" fill="#FFFFFF" stroke="#B5621E" stroke-width="0.9"/>
+  <text x="858.0" y="305.5" text-anchor="middle" class="mono-xxs" fill="#8C4812">tail</text>
+  <text x="885" y="305.5" class="axis-xs" fill="#8C4812">&#x2194; Bode</text>
+  <rect x="690" y="318" width="244" height="20" rx="4" fill="#FFFFFF" stroke="#E5BE8F" stroke-width="0.85"/>
+  <text x="698" y="331" class="mono-xxs" fill="#8C4812">JSFX slider1..64</text>
+  <text x="926" y="331" text-anchor="end" class="axis-xs" fill="#52606D">ReaComp / Gate / Fir / Tune</text>
+  <line x1="944" y1="200" x2="966" y2="200" stroke="#BA322D" stroke-width="1.6" marker-end="url(#arr-rose-sm)"/>
+  <line x1="944" y1="300" x2="966" y2="300" stroke="#B5621E" stroke-width="1.6" marker-end="url(#arr-amb-sm)"/>
+  <rect x="968" y="154" width="220" height="192" rx="6" fill="#F8FAFC" stroke="#9ACBB9" stroke-width="1.05"/>
+  <text x="1078.0" y="170" text-anchor="middle" class="micro-hdr" fill="#165041">Atomic Byte-Span Splice</text>
+  <rect x="980" y="180" width="58" height="22" rx="3" fill="#F1F5F9" stroke="#B8C4D1" stroke-width="0.9"/>
+  <text x="1009" y="194" text-anchor="middle" class="mono-xxs" fill="#52606D">[0..a)</text>
+  <rect x="1042" y="180" width="72" height="22" rx="3" fill="#D0EAE1" stroke="#226F5B" stroke-width="1.25"/>
+  <text x="1078" y="194" text-anchor="middle" class="mono-xxs" fill="#165041">patch [a..b)</text>
+  <rect x="1118" y="180" width="58" height="22" rx="3" fill="#F1F5F9" stroke="#B8C4D1" stroke-width="0.9"/>
+  <text x="1147" y="194" text-anchor="middle" class="mono-xxs" fill="#52606D">[b..EOF)</text>
+  <text x="1078.0" y="214" text-anchor="middle" class="axis-xs" fill="#52606D">unchanged bytes copied verbatim</text>
+  <line x1="1078.0" y1="220" x2="1078.0" y2="238" stroke="#226F5B" stroke-width="1.7" marker-end="url(#arr-em-sm)"/>
+  <path d="M 996 242 L 1152 242 L 1166 256 L 1166 328 Q 1166 334 1160 334 L 996 334 Q 990 334 990 328 L 990 248 Q 990 242 996 242 Z" fill="#FFFFFF" stroke="#226F5B" stroke-width="1.35"/>
+  <path d="M 1152 242 L 1152 253 Q 1152 256 1155 256 L 1166 256 Z" fill="#D0EAE1" stroke="#226F5B" stroke-width="1.0"/>
+  <text x="1002" y="261" class="micro-hdr" fill="#165041">Lossless Patched .rpp</text>
+  <text x="1002" y="274" class="mono-xxs" fill="#2E3B47">session_out.rpp</text>
+  <rect x="1002" y="283" width="110" height="5" rx="2" fill="#D6DDE5"/>
+  <rect x="1002" y="292" width="142" height="6" rx="2" fill="#226F5B" opacity="0.78"/>
+  <rect x="1002" y="302" width="128" height="5" rx="2" fill="#D6DDE5"/>
+  <text x="1078" y="323" text-anchor="middle" class="axis-xs" fill="#165041">0 syntax drift, &lt;/&gt; validated</text>
+  <line x1="1200" y1="238" x2="1225" y2="238" stroke="#226F5B" stroke-width="1.9" marker-end="url(#arr-em)"/>
+  <text x="1213" y="230" text-anchor="middle" class="axis-xs" fill="#165041">diff</text>
+  <rect x="1228" y="118" width="510" height="240" rx="8" fill="#FFFFFF" stroke="#B8C4D1" stroke-width="1.15" filter="url(#card-shadow)"/>
+  <text x="1240" y="137" class="sub-hdr" fill="#17202A">18 CLI Inspectors &amp; Structural Diff</text>
+  <text x="1726" y="137" text-anchor="end" class="mono-xs" fill="#165041">reaper-kit inspect</text>
+  <line x1="1238" y1="147" x2="1728" y2="147" stroke="#D6DDE5" stroke-width="0.85"/>
+  <rect x="1240" y="154" width="76" height="22.5" rx="4" fill="#F8FAFC" stroke="#D6DDE5" stroke-width="0.85"/>
+  <text x="1278" y="168" text-anchor="middle" class="mono-xxs" fill="#2E3B47">album</text>
+  <rect x="1322" y="154" width="76" height="22.5" rx="4" fill="#F8FAFC" stroke="#D6DDE5" stroke-width="0.85"/>
+  <text x="1360" y="168" text-anchor="middle" class="mono-xxs" fill="#2E3B47">song</text>
+  <rect x="1404" y="154" width="76" height="22.5" rx="4" fill="#EDF6F3" stroke="#9ACBB9" stroke-width="0.85"/>
+  <text x="1442" y="168" text-anchor="middle" class="mono-xxs" fill="#165041">diff</text>
+  <rect x="1240" y="182.5" width="76" height="22.5" rx="4" fill="#EDF6F3" stroke="#9ACBB9" stroke-width="0.85"/>
+  <text x="1278" y="196.5" text-anchor="middle" class="mono-xxs" fill="#165041">routing</text>
+  <rect x="1322" y="182.5" width="76" height="22.5" rx="4" fill="#F8FAFC" stroke="#D6DDE5" stroke-width="0.85"/>
+  <text x="1360" y="196.5" text-anchor="middle" class="mono-xxs" fill="#2E3B47">audit</text>
+  <rect x="1404" y="182.5" width="76" height="22.5" rx="4" fill="#F8FAFC" stroke="#D6DDE5" stroke-width="0.85"/>
+  <text x="1442" y="196.5" text-anchor="middle" class="mono-xxs" fill="#2E3B47">bloat</text>
+  <rect x="1240" y="211" width="76" height="22.5" rx="4" fill="#F8FAFC" stroke="#D6DDE5" stroke-width="0.85"/>
+  <text x="1278" y="225" text-anchor="middle" class="mono-xxs" fill="#2E3B47">automation</text>
+  <rect x="1322" y="211" width="76" height="22.5" rx="4" fill="#EDF6F3" stroke="#9ACBB9" stroke-width="0.85"/>
+  <text x="1360" y="225" text-anchor="middle" class="mono-xxs" fill="#165041">eq-stack</text>
+  <rect x="1404" y="211" width="76" height="22.5" rx="4" fill="#F8FAFC" stroke="#D6DDE5" stroke-width="0.85"/>
+  <text x="1442" y="225" text-anchor="middle" class="mono-xxs" fill="#2E3B47">gain-stage</text>
+  <rect x="1240" y="239.5" width="76" height="22.5" rx="4" fill="#F8FAFC" stroke="#D6DDE5" stroke-width="0.85"/>
+  <text x="1278" y="253.5" text-anchor="middle" class="mono-xxs" fill="#2E3B47">arrangement</text>
+  <rect x="1322" y="239.5" width="76" height="22.5" rx="4" fill="#EDF6F3" stroke="#9ACBB9" stroke-width="0.85"/>
+  <text x="1360" y="253.5" text-anchor="middle" class="mono-xxs" fill="#165041">fx</text>
+  <rect x="1404" y="239.5" width="76" height="22.5" rx="4" fill="#EDF6F3" stroke="#9ACBB9" stroke-width="0.85"/>
+  <text x="1442" y="253.5" text-anchor="middle" class="mono-xxs" fill="#165041">matrix</text>
+  <rect x="1240" y="268" width="76" height="22.5" rx="4" fill="#F8FAFC" stroke="#D6DDE5" stroke-width="0.85"/>
+  <text x="1278" y="282" text-anchor="middle" class="mono-xxs" fill="#2E3B47">midi-cc</text>
+  <rect x="1322" y="268" width="76" height="22.5" rx="4" fill="#F8FAFC" stroke="#D6DDE5" stroke-width="0.85"/>
+  <text x="1360" y="282" text-anchor="middle" class="mono-xxs" fill="#2E3B47">midi-drums</text>
+  <rect x="1404" y="268" width="76" height="22.5" rx="4" fill="#F8FAFC" stroke="#D6DDE5" stroke-width="0.85"/>
+  <text x="1442" y="282" text-anchor="middle" class="mono-xxs" fill="#2E3B47">stretch</text>
+  <rect x="1240" y="296.5" width="76" height="22.5" rx="4" fill="#F8FAFC" stroke="#D6DDE5" stroke-width="0.85"/>
+  <text x="1278" y="310.5" text-anchor="middle" class="mono-xxs" fill="#2E3B47">stereo</text>
+  <rect x="1322" y="296.5" width="76" height="22.5" rx="4" fill="#F8FAFC" stroke="#D6DDE5" stroke-width="0.85"/>
+  <text x="1360" y="310.5" text-anchor="middle" class="mono-xxs" fill="#2E3B47">meter</text>
+  <rect x="1404" y="296.5" width="76" height="22.5" rx="4" fill="#EDF6F3" stroke="#9ACBB9" stroke-width="0.85"/>
+  <text x="1442" y="310.5" text-anchor="middle" class="mono-xxs" fill="#165041">stem-plan</text>
+  <rect x="1484" y="154" width="242" height="184" rx="6" fill="#FFFFFF" stroke="#B8C4D1" stroke-width="1"/>
+  <rect x="1484" y="154" width="242" height="22" rx="6" fill="#2E3B47"/>
+  <rect x="1484" y="168" width="242" height="8" fill="#2E3B47"/>
+  <circle cx="1495" cy="165" r="2.7" fill="#BA322D"/>
+  <circle cx="1504" cy="165" r="2.7" fill="#B5621E"/>
+  <circle cx="1513" cy="165" r="2.7" fill="#226F5B"/>
+  <text x="1525" y="168.5" class="mono-xxs" fill="#FFFFFF">inspect diff v1.rpp v2.rpp</text>
+  <rect x="1492" y="183" width="226" height="19.5" rx="3.5" fill="#EEF5FA"/>
+  <text x="1498" y="195.8" class="mono-xxs" fill="#184568">~ T04 Bass: ReaEQ B2 +1.5dB</text>
+  <rect x="1492" y="207.5" width="226" height="19.5" rx="3.5" fill="#EDF6F3"/>
+  <text x="1498" y="220.3" class="mono-xxs" fill="#165041">+ T12 Vox: jsfx/de_ess s2=0.4</text>
+  <rect x="1492" y="232" width="226" height="19.5" rx="3.5" fill="#FDF5EC"/>
+  <text x="1498" y="244.8" class="mono-xxs" fill="#8C4812">- T09 Gtr: send T22 bypassed</text>
+  <rect x="1492" y="256.5" width="226" height="19.5" rx="3.5" fill="#FBF0EF"/>
+  <text x="1498" y="269.3" class="mono-xxs" fill="#92221E">= T69 Artist FX: LOCKED (0Δ)</text>
+  <line x1="1492" y1="286" x2="1718" y2="286" stroke="#D6DDE5" stroke-width="0.8"/>
+  <text x="1494" y="300" class="micro-hdr" fill="#2E3B47">Project Transform CLI</text>
+  <rect x="1494" y="307" width="106" height="22" rx="4" fill="#F8FAFC" stroke="#B8C4D1" stroke-width="0.85"/>
+  <text x="1547" y="321" text-anchor="middle" class="mono-xxs" fill="#17202A">reaper-kit slim</text>
+  <rect x="1608" y="307" width="108" height="22" rx="4" fill="#F8FAFC" stroke="#B8C4D1" stroke-width="0.85"/>
+  <text x="1662" y="321" text-anchor="middle" class="mono-xxs" fill="#17202A">reaper-kit patch</text>
+  <text x="1483.0" y="349" text-anchor="middle" class="micro-lbl" fill="#52606D">18 inspection subcommands, structural diff, and index-preserving slim clones</text>
+  <!-- ==================== BAND 2: DAG STEM FREEZE PLANNER ==================== -->
+  <rect x="28" y="412" width="1724" height="258" rx="11" fill="#F2F0FA" fill-opacity="0.50" stroke="#BEB5E5" stroke-width="1.2"/>
+  <circle cx="50" cy="432" r="10.5" fill="#17202A"/>
+  <text x="50" y="435.8" text-anchor="middle" class="step-num">2</text>
+  <text x="68" y="436.5" class="stage-hdr" fill="#17202A">DAG STEM FREEZE PLANNER</text>
+  <text x="276" y="436.5" class="mono-sm" fill="#3E3375">reaper_kit.stems</text>
+  <text x="1736" y="436" text-anchor="end" class="mono-xs" fill="#52606D">optional extra: [stems]</text>
+  <rect x="44" y="448" width="712" height="208" rx="8" fill="#FFFFFF" stroke="#B8C4D1" stroke-width="1.15" filter="url(#card-shadow)"/>
+  <text x="56" y="467" class="sub-hdr" fill="#17202A">Track/Bus DAG &amp; Min-Cut Partition</text>
+  <text x="744" y="467" text-anchor="end" class="mono-xs" fill="#3E3375">AutoDagPartitionStrategy</text>
+  <line x1="54" y1="476" x2="746" y2="476" stroke="#D6DDE5" stroke-width="0.85"/>
+  <rect x="56" y="484" width="290" height="150" rx="6" fill="#F1F5F9" stroke="#D6DDE5" stroke-width="0.9"/>
+  <text x="66" y="498" class="micro-hdr" fill="#52606D">OPAQUE VST TRACKS (FROZEN)</text>
+  <rect x="378" y="484" width="366" height="150" rx="6" fill="#F2F0FA" fill-opacity="0.45" stroke="#BEB5E5" stroke-width="0.9"/>
+  <text x="404" y="498" class="micro-hdr" fill="#3E3375">LIVE EMULATABLE BUSES (EDITABLE)</text>
+  <line x1="238" y1="522" x2="438" y2="522" stroke="#235E8A" stroke-width="1.6" opacity="0.85" marker-end="url(#arr-ink-sm)"/>
+  <line x1="533" y1="522" x2="541" y2="522" stroke="#235E8A" stroke-width="1.5"/>
+  <path d="M 569 522 C 618 522, 638 564, 680 564" fill="none" stroke="#52606D" stroke-width="1.45" opacity="0.72"/>
+  <line x1="238" y1="552" x2="438" y2="552" stroke="#564998" stroke-width="1.6" opacity="0.85" marker-end="url(#arr-ink-sm)"/>
+  <line x1="533" y1="552" x2="541" y2="552" stroke="#564998" stroke-width="1.5"/>
+  <path d="M 569 552 C 618 552, 638 564, 680 564" fill="none" stroke="#52606D" stroke-width="1.45" opacity="0.72"/>
+  <line x1="238" y1="582" x2="438" y2="582" stroke="#B5621E" stroke-width="1.6" opacity="0.85" marker-end="url(#arr-ink-sm)"/>
+  <line x1="533" y1="582" x2="541" y2="582" stroke="#B5621E" stroke-width="1.5"/>
+  <path d="M 569 582 C 618 582, 638 564, 680 564" fill="none" stroke="#52606D" stroke-width="1.45" opacity="0.72"/>
+  <line x1="238" y1="612" x2="438" y2="612" stroke="#BA322D" stroke-width="1.6" opacity="0.85" marker-end="url(#arr-ink-sm)"/>
+  <line x1="533" y1="612" x2="541" y2="612" stroke="#BA322D" stroke-width="1.5"/>
+  <path d="M 569 612 C 618 612, 638 564, 680 564" fill="none" stroke="#52606D" stroke-width="1.45" opacity="0.72"/>
+  <line x1="362" y1="502" x2="362" y2="636" stroke="#BA322D" stroke-width="2.1" stroke-dasharray="5.5 3.5"/>
+  <rect x="328" y="485" width="68" height="16" rx="4" fill="#BA322D"/>
+  <text x="362" y="496" text-anchor="middle" class="pill-w" style="font-size:8.1px">MIN-CUT</text>
+  <rect x="331" y="513" width="62" height="18" rx="4" fill="#FFFFFF" stroke="#235E8A" stroke-width="1.1"/>
+  <text x="362" y="525" text-anchor="middle" class="mono-xxs" fill="#17202A">drums.wav</text>
+  <rect x="331" y="543" width="62" height="18" rx="4" fill="#FFFFFF" stroke="#564998" stroke-width="1.1"/>
+  <text x="362" y="555" text-anchor="middle" class="mono-xxs" fill="#17202A">bass.wav</text>
+  <rect x="331" y="573" width="62" height="18" rx="4" fill="#FFFFFF" stroke="#B5621E" stroke-width="1.1"/>
+  <text x="362" y="585" text-anchor="middle" class="mono-xxs" fill="#17202A">gtrs.wav</text>
+  <rect x="331" y="603" width="62" height="18" rx="4" fill="#FFFFFF" stroke="#BA322D" stroke-width="1.1"/>
+  <text x="362" y="615" text-anchor="middle" class="mono-xxs" fill="#17202A">vox.wav</text>
+  <rect x="66" y="511" width="172" height="22" rx="5" fill="#FFFFFF" stroke="#B8C4D1" stroke-width="1"/>
+  <circle cx="78" cy="522" r="4.5" fill="#235E8A"/>
+  <text x="89" y="525.2" class="micro-hdr" fill="#2E3B47">Drum VSTi</text>
+  <rect x="184" y="514.5" width="48" height="15" rx="3" fill="#FDF5EC" stroke="#E5BE8F" stroke-width="0.7"/>
+  <text x="208" y="524.8" text-anchor="middle" class="axis-xxs" fill="#8C4812">VST3</text>
+  <rect x="66" y="541" width="172" height="22" rx="5" fill="#FFFFFF" stroke="#B8C4D1" stroke-width="1"/>
+  <circle cx="78" cy="552" r="4.5" fill="#564998"/>
+  <text x="89" y="555.2" class="micro-hdr" fill="#2E3B47">Bass Amp</text>
+  <rect x="184" y="544.5" width="48" height="15" rx="3" fill="#FDF5EC" stroke="#E5BE8F" stroke-width="0.7"/>
+  <text x="208" y="554.8" text-anchor="middle" class="axis-xxs" fill="#8C4812">VST</text>
+  <rect x="66" y="571" width="172" height="22" rx="5" fill="#FFFFFF" stroke="#B8C4D1" stroke-width="1"/>
+  <circle cx="78" cy="582" r="4.5" fill="#B5621E"/>
+  <text x="89" y="585.2" class="micro-hdr" fill="#2E3B47">Gtr L / R</text>
+  <rect x="184" y="574.5" width="48" height="15" rx="3" fill="#FDF5EC" stroke="#E5BE8F" stroke-width="0.7"/>
+  <text x="208" y="584.8" text-anchor="middle" class="axis-xxs" fill="#8C4812">AmpSim</text>
+  <rect x="66" y="601" width="172" height="22" rx="5" fill="#FFFFFF" stroke="#B8C4D1" stroke-width="1"/>
+  <circle cx="78" cy="612" r="4.5" fill="#BA322D"/>
+  <text x="89" y="615.2" class="micro-hdr" fill="#2E3B47">Lead Vox</text>
+  <rect x="184" y="604.5" width="48" height="15" rx="3" fill="#FDF5EC" stroke="#E5BE8F" stroke-width="0.7"/>
+  <text x="208" y="614.8" text-anchor="middle" class="axis-xxs" fill="#8C4812">PitchFX</text>
+  <polygon points="566,522 560,532.39 548,532.39 542,522 548,511.61 560,511.61" fill="#FFFFFF" stroke="#235E8A" stroke-width="1.8"/>
+  <text x="554" y="525.2" text-anchor="middle" class="micro-hdr" fill="#235E8A">D</text>
+  <rect x="440" y="512.5" width="93" height="19" rx="4" fill="#FFFFFF" stroke="#B8C4D1" stroke-width="0.8"/>
+  <text x="446" y="525" class="micro-hdr" fill="#2E3B47">Drums</text>
+  <text x="528" y="525" text-anchor="end" class="axis-xxs" fill="#184568">ReaComp</text>
+  <polygon points="566,552 560,562.39 548,562.39 542,552 548,541.61 560,541.61" fill="#FFFFFF" stroke="#564998" stroke-width="1.8"/>
+  <text x="554" y="555.2" text-anchor="middle" class="micro-hdr" fill="#564998">B</text>
+  <rect x="440" y="542.5" width="93" height="19" rx="4" fill="#FFFFFF" stroke="#B8C4D1" stroke-width="0.8"/>
+  <text x="446" y="555" class="micro-hdr" fill="#2E3B47">Bass</text>
+  <text x="528" y="555" text-anchor="end" class="axis-xxs" fill="#184568">ReaEQ</text>
+  <polygon points="566,582 560,592.39 548,592.39 542,582 548,571.61 560,571.61" fill="#FFFFFF" stroke="#B5621E" stroke-width="1.8"/>
+  <text x="554" y="585.2" text-anchor="middle" class="micro-hdr" fill="#B5621E">G</text>
+  <rect x="440" y="572.5" width="93" height="19" rx="4" fill="#FFFFFF" stroke="#B8C4D1" stroke-width="0.8"/>
+  <text x="446" y="585" class="micro-hdr" fill="#2E3B47">Guitars</text>
+  <text x="528" y="585" text-anchor="end" class="axis-xxs" fill="#184568">JSFX</text>
+  <polygon points="566,612 560,622.39 548,622.39 542,612 548,601.61 560,601.61" fill="#FFFFFF" stroke="#BA322D" stroke-width="1.8"/>
+  <text x="554" y="615.2" text-anchor="middle" class="micro-hdr" fill="#BA322D">V</text>
+  <rect x="440" y="602.5" width="93" height="19" rx="4" fill="#FFFFFF" stroke="#B8C4D1" stroke-width="0.8"/>
+  <text x="446" y="615" class="micro-hdr" fill="#2E3B47">Vocals</text>
+  <text x="528" y="615" text-anchor="end" class="axis-xxs" fill="#184568">ReaEQ</text>
+  <circle cx="700" cy="564" r="18" fill="#EEF5FA" stroke="#17202A" stroke-width="1.8"/>
+  <circle cx="700" cy="564" r="13" fill="#FFFFFF" stroke="#235E8A" stroke-width="1.2"/>
+  <text x="700" y="568" text-anchor="middle" class="sub-hdr" fill="#17202A">T0</text>
+  <text x="700" y="595" text-anchor="middle" class="micro-lbl" fill="#52606D">Master Bus</text>
+  <text x="400.0" y="648" text-anchor="middle" class="micro-lbl" fill="#52606D">Freezes opaque VST frontier to WAV stems; keeps emulatable ReaEQ / ReaComp / JSFX buses live</text>
+  <line x1="756" y1="552" x2="783" y2="552" stroke="#564998" stroke-width="2.0" marker-end="url(#arr-vio)"/>
+  <text x="770" y="544" text-anchor="middle" class="axis-xs" fill="#3E3375">plan</text>
+  <rect x="786" y="448" width="476" height="208" rx="8" fill="#FFFFFF" stroke="#B8C4D1" stroke-width="1.15" filter="url(#card-shadow)"/>
+  <text x="798" y="467" class="sub-hdr" fill="#17202A">Content-Addressed SHA-256 Fingerprints</text>
+  <text x="1250" y="467" text-anchor="end" class="mono-xs" fill="#3E3375">fingerprint.py</text>
+  <line x1="796" y1="476" x2="1252" y2="476" stroke="#D6DDE5" stroke-width="0.85"/>
+  <rect x="798" y="484" width="46" height="19" rx="4" fill="#F2F0FA" stroke="#BEB5E5" stroke-width="0.8"/>
+  <text x="821.0" y="496.5" text-anchor="middle" class="mono-xxs" fill="#3E3375">tempo</text>
+  <rect x="848.5" y="484" width="52" height="19" rx="4" fill="#F2F0FA" stroke="#BEB5E5" stroke-width="0.8"/>
+  <text x="874.5" y="496.5" text-anchor="middle" class="mono-xxs" fill="#3E3375">routing</text>
+  <rect x="905.0" y="484" width="28" height="19" rx="4" fill="#F2F0FA" stroke="#BEB5E5" stroke-width="0.8"/>
+  <text x="919.0" y="496.5" text-anchor="middle" class="mono-xxs" fill="#3E3375">fx</text>
+  <rect x="937.5" y="484" width="34" height="19" rx="4" fill="#F2F0FA" stroke="#BEB5E5" stroke-width="0.8"/>
+  <text x="954.5" y="496.5" text-anchor="middle" class="mono-xxs" fill="#3E3375">env</text>
+  <rect x="976.0" y="484" width="44" height="19" rx="4" fill="#F2F0FA" stroke="#BEB5E5" stroke-width="0.8"/>
+  <text x="998.0" y="496.5" text-anchor="middle" class="mono-xxs" fill="#3E3375">items</text>
+  <rect x="1024.5" y="484" width="46" height="19" rx="4" fill="#F2F0FA" stroke="#BEB5E5" stroke-width="0.8"/>
+  <text x="1047.5" y="496.5" text-anchor="middle" class="mono-xxs" fill="#3E3375">media</text>
+  <line x1="1077" y1="493.5" x2="1097" y2="493.5" stroke="#564998" stroke-width="1.5" marker-end="url(#arr-vio-sm)"/>
+  <rect x="1101" y="483" width="110" height="21" rx="4.5" fill="#17202A"/>
+  <text x="1156" y="496.5" text-anchor="middle" class="pill-w">SHA-256 Digest</text>
+  <rect x="798" y="514.0" width="452" height="24" rx="4.5" fill="#F8FAFC" stroke="#D6DDE5" stroke-width="0.85"/>
+  <text x="808" y="529.0" class="mono-xs" fill="#17202A">stem_drums.wav</text>
+  <text x="936" y="529.0" class="mono-xxs" fill="#52606D">sha256: a9f3c2…4c1e</text>
+  <rect x="1064" y="518.0" width="52" height="16" rx="3.5" fill="#EDF6F3" stroke="#226F5B" stroke-width="0.95"/>
+  <text x="1090" y="528.8" text-anchor="middle" class="axis-xxs" fill="#165041">FRESH</text>
+  <text x="1242" y="529.0" text-anchor="end" class="axis-xs" fill="#165041">cache hit (skip)</text>
+  <rect x="798" y="543.5" width="452" height="24" rx="4.5" fill="#F8FAFC" stroke="#D6DDE5" stroke-width="0.85"/>
+  <text x="808" y="558.5" class="mono-xs" fill="#17202A">stem_bass.wav</text>
+  <text x="936" y="558.5" class="mono-xxs" fill="#52606D">sha256: 71b208…e809</text>
+  <rect x="1064" y="547.5" width="52" height="16" rx="3.5" fill="#EDF6F3" stroke="#226F5B" stroke-width="0.95"/>
+  <text x="1090" y="558.3" text-anchor="middle" class="axis-xxs" fill="#165041">FRESH</text>
+  <text x="1242" y="558.5" text-anchor="end" class="axis-xs" fill="#165041">cache hit (skip)</text>
+  <rect x="798" y="573.0" width="452" height="24" rx="4.5" fill="#FBF0EF" stroke="#E2A9A5" stroke-width="0.85"/>
+  <text x="808" y="588.0" class="mono-xs" fill="#17202A">stem_gtrs.wav</text>
+  <text x="936" y="588.0" class="mono-xxs" fill="#52606D">sha256: d40c9a…91fa</text>
+  <rect x="1064" y="577.0" width="52" height="16" rx="3.5" fill="#BA322D"/>
+  <text x="1090" y="587.8" text-anchor="middle" class="axis-xxs" fill="#FFFFFF">STALE</text>
+  <text x="1242" y="588.0" text-anchor="end" class="axis-xs" fill="#92221E">fx_edit (rebuild)</text>
+  <rect x="798" y="602.5" width="452" height="24" rx="4.5" fill="#F8FAFC" stroke="#D6DDE5" stroke-width="0.85"/>
+  <text x="808" y="617.5" class="mono-xs" fill="#17202A">stem_vox.wav</text>
+  <text x="936" y="617.5" class="mono-xxs" fill="#52606D">sha256: 38e15d…7b24</text>
+  <rect x="1064" y="606.5" width="52" height="16" rx="3.5" fill="#EDF6F3" stroke="#226F5B" stroke-width="0.95"/>
+  <text x="1090" y="617.3" text-anchor="middle" class="axis-xxs" fill="#165041">FRESH</text>
+  <text x="1242" y="617.5" text-anchor="end" class="axis-xs" fill="#165041">cache hit (skip)</text>
+  <text x="1024.0" y="648" text-anchor="middle" class="micro-lbl" fill="#52606D">Canonicalizes UI metadata (FLOATPOS, WNDRECT, SEL) for selective stem rebuilds</text>
+  <line x1="1262" y1="552" x2="1289" y2="552" stroke="#564998" stroke-width="2.0" marker-end="url(#arr-vio)"/>
+  <text x="1276" y="544" text-anchor="middle" class="axis-xs" fill="#3E3375">wavs</text>
+  <rect x="1292" y="448" width="446" height="208" rx="8" fill="#FFFFFF" stroke="#B8C4D1" stroke-width="1.15" filter="url(#card-shadow)"/>
+  <text x="1304" y="467" class="sub-hdr" fill="#17202A">Multi-Bus Metering (<tspan class="mono-sm" fill="#3E3375">meter.py</tspan>)</text>
+  <text x="1726" y="467" text-anchor="end" class="mono-xs" fill="#52606D">pyloudnorm</text>
+  <line x1="1302" y1="476" x2="1728" y2="476" stroke="#D6DDE5" stroke-width="0.85"/>
+  <text x="1412" y="492" text-anchor="middle" class="micro-hdr" fill="#184568">Loudness (LUFS)</text>
+  <text x="1538" y="492" text-anchor="middle" class="micro-hdr" fill="#3E3375">Stereo Width</text>
+  <text x="1664" y="492" text-anchor="middle" class="micro-hdr" fill="#165041">Punch / Crest</text>
+  <circle cx="1311" cy="510.5" r="3.4" fill="#235E8A"/>
+  <text x="1319" y="513.5" class="micro-hdr" fill="#2E3B47">Drums</text>
+  <rect x="1364" y="506.0" width="62" height="8.5" rx="3" fill="#F1F5F9"/>
+  <rect x="1364" y="506.0" width="42.16" height="8.5" rx="3" fill="#235E8A" opacity="0.82"/>
+  <text x="1431" y="513.5" class="mono-xxs" fill="#184568">-14.2</text>
+  <rect x="1490" y="506.0" width="62" height="8.5" rx="3" fill="#F1F5F9"/>
+  <rect x="1490" y="506.0" width="27.28" height="8.5" rx="3" fill="#564998" opacity="0.82"/>
+  <text x="1557" y="513.5" class="mono-xxs" fill="#3E3375">0.44</text>
+  <rect x="1616" y="506.0" width="62" height="8.5" rx="3" fill="#F1F5F9"/>
+  <rect x="1616" y="506.0" width="53.32" height="8.5" rx="3" fill="#226F5B" opacity="0.82"/>
+  <text x="1683" y="513.5" class="mono-xxs" fill="#165041">11.8 dB</text>
+  <circle cx="1311" cy="537.0" r="3.4" fill="#564998"/>
+  <text x="1319" y="540.0" class="micro-hdr" fill="#2E3B47">Bass</text>
+  <rect x="1364" y="532.5" width="62" height="8.5" rx="3" fill="#F1F5F9"/>
+  <rect x="1364" y="532.5" width="31" height="8.5" rx="3" fill="#235E8A" opacity="0.82"/>
+  <text x="1431" y="540.0" class="mono-xxs" fill="#184568">-18.6</text>
+  <rect x="1490" y="532.5" width="62" height="8.5" rx="3" fill="#F1F5F9"/>
+  <rect x="1490" y="532.5" width="7.44" height="8.5" rx="3" fill="#564998" opacity="0.82"/>
+  <text x="1557" y="540.0" class="mono-xxs" fill="#3E3375">0.08</text>
+  <rect x="1616" y="532.5" width="62" height="8.5" rx="3" fill="#F1F5F9"/>
+  <rect x="1616" y="532.5" width="28.52" height="8.5" rx="3" fill="#226F5B" opacity="0.82"/>
+  <text x="1683" y="540.0" class="mono-xxs" fill="#165041">6.2 dB</text>
+  <circle cx="1311" cy="563.5" r="3.4" fill="#B5621E"/>
+  <text x="1319" y="566.5" class="micro-hdr" fill="#2E3B47">Gtrs</text>
+  <rect x="1364" y="559.0" width="62" height="8.5" rx="3" fill="#F1F5F9"/>
+  <rect x="1364" y="559.0" width="38.44" height="8.5" rx="3" fill="#235E8A" opacity="0.82"/>
+  <text x="1431" y="566.5" class="mono-xxs" fill="#184568">-15.4</text>
+  <rect x="1490" y="559.0" width="62" height="8.5" rx="3" fill="#F1F5F9"/>
+  <rect x="1490" y="559.0" width="54.56" height="8.5" rx="3" fill="#564998" opacity="0.82"/>
+  <text x="1557" y="566.5" class="mono-xxs" fill="#3E3375">0.86</text>
+  <rect x="1616" y="559.0" width="62" height="8.5" rx="3" fill="#F1F5F9"/>
+  <rect x="1616" y="559.0" width="34.72" height="8.5" rx="3" fill="#226F5B" opacity="0.82"/>
+  <text x="1683" y="566.5" class="mono-xxs" fill="#165041">7.4 dB</text>
+  <circle cx="1311" cy="590.0" r="3.4" fill="#BA322D"/>
+  <text x="1319" y="593.0" class="micro-hdr" fill="#2E3B47">Vox</text>
+  <rect x="1364" y="585.5" width="62" height="8.5" rx="3" fill="#F1F5F9"/>
+  <rect x="1364" y="585.5" width="44.64" height="8.5" rx="3" fill="#235E8A" opacity="0.82"/>
+  <text x="1431" y="593.0" class="mono-xxs" fill="#184568">-13.8</text>
+  <rect x="1490" y="585.5" width="62" height="8.5" rx="3" fill="#F1F5F9"/>
+  <rect x="1490" y="585.5" width="17.36" height="8.5" rx="3" fill="#564998" opacity="0.82"/>
+  <text x="1557" y="593.0" class="mono-xxs" fill="#3E3375">0.24</text>
+  <rect x="1616" y="585.5" width="62" height="8.5" rx="3" fill="#F1F5F9"/>
+  <rect x="1616" y="585.5" width="38.44" height="8.5" rx="3" fill="#226F5B" opacity="0.82"/>
+  <text x="1683" y="593.0" class="mono-xxs" fill="#165041">8.1 dB</text>
+  <rect x="1302" y="605.0" width="426" height="23" rx="4" fill="#F8FAFC" stroke="#D6DDE5" stroke-width="0.8"/>
+  <circle cx="1311" cy="616.5" r="3.4" fill="#17202A"/>
+  <text x="1319" y="619.5" class="micro-hdr" fill="#2E3B47">Master</text>
+  <rect x="1364" y="612.0" width="62" height="8.5" rx="3" fill="#F1F5F9"/>
+  <rect x="1364" y="612.0" width="55.8" height="8.5" rx="3" fill="#235E8A" opacity="0.82"/>
+  <text x="1431" y="619.5" class="mono-xxs" fill="#184568">-9.4</text>
+  <rect x="1490" y="612.0" width="62" height="8.5" rx="3" fill="#F1F5F9"/>
+  <rect x="1490" y="612.0" width="35.96" height="8.5" rx="3" fill="#564998" opacity="0.82"/>
+  <text x="1557" y="619.5" class="mono-xxs" fill="#3E3375">0.58</text>
+  <rect x="1616" y="612.0" width="62" height="8.5" rx="3" fill="#F1F5F9"/>
+  <rect x="1616" y="612.0" width="42.16" height="8.5" rx="3" fill="#226F5B" opacity="0.82"/>
+  <text x="1683" y="619.5" class="mono-xxs" fill="#165041">8.6 dB</text>
+  <text x="1515.0" y="648" text-anchor="middle" class="micro-lbl" fill="#52606D">BS.1770 integrated LUFS, Side/Mid stereo width, and transient crest factor</text>
+  <!-- ==================== BAND 3: PARALLEL HEADLESS STEM-GRAPH RENDERER ==================== -->
+  <rect x="28" y="710" width="1724" height="350" rx="12" fill="#EEF5FA" fill-opacity="0.58" stroke="#235E8A" stroke-width="1.65" filter="url(#hero-shadow)"/>
+  <circle cx="50" cy="731" r="10.5" fill="#17202A"/>
+  <text x="50" y="734.8" text-anchor="middle" class="step-num">3</text>
+  <text x="68" y="735.5" class="hero-hdr" fill="#17202A">PARALLEL HEADLESS STEM-GRAPH RENDERER</text>
+  <text x="422" y="735.5" class="mono-hdr" fill="#184568">reaper_kit.render</text>
+  <text x="1736" y="734.5" text-anchor="end" class="mono-xs" fill="#52606D">optional extras: [render], [numba], C++ ysfx bridge</text>
+  <rect x="44" y="752" width="500" height="294" rx="9" fill="#FFFFFF" stroke="#A9CAE3" stroke-width="1.25" filter="url(#card-shadow)"/>
+  <text x="56" y="771" class="sub-hdr" fill="#184568">Level-Wave DAG Scheduler</text>
+  <text x="532" y="771" text-anchor="end" class="mono-xs" fill="#52606D">ThreadPoolExecutor</text>
+  <line x1="54" y1="780" x2="534" y2="780" stroke="#D6DDE5" stroke-width="0.85"/>
+  <rect x="56" y="787" width="476" height="120" rx="6" fill="#F8FAFC" stroke="#D6DDE5" stroke-width="0.9"/>
+  <text x="118" y="801" text-anchor="middle" class="axis-xs" fill="#184568">Wave 0: Stems</text>
+  <text x="242" y="801" text-anchor="middle" class="axis-xs" fill="#184568">Wave 1: Buses</text>
+  <line x1="180" y1="807" x2="180" y2="899" stroke="#B8C4D1" stroke-width="1" stroke-dasharray="3 2.5"/>
+  <text x="366" y="801" text-anchor="middle" class="axis-xs" fill="#184568">Wave 2: Sends</text>
+  <line x1="304" y1="807" x2="304" y2="899" stroke="#B8C4D1" stroke-width="1" stroke-dasharray="3 2.5"/>
+  <text x="478" y="801" text-anchor="middle" class="axis-xs" fill="#184568">Wave 3: T0</text>
+  <line x1="422" y1="807" x2="422" y2="899" stroke="#B8C4D1" stroke-width="1" stroke-dasharray="3 2.5"/>
+  <path d="M 152 820 C 176 820, 184 826, 210 826" fill="none" stroke="#B8C4D1" stroke-width="1.2"/>
+  <path d="M 152 844 C 176 844, 184 854, 210 854" fill="none" stroke="#B8C4D1" stroke-width="1.2"/>
+  <path d="M 152 868 C 176 868, 184 854, 210 854" fill="none" stroke="#B8C4D1" stroke-width="1.2"/>
+  <path d="M 152 892 C 176 892, 184 886, 210 886" fill="none" stroke="#B8C4D1" stroke-width="1.2"/>
+  <path d="M 274 826 C 298 826, 310 840, 334 840" fill="none" stroke="#B8C4D1" stroke-width="1.2"/>
+  <path d="M 274 854 C 298 854, 310 840, 334 840" fill="none" stroke="#B8C4D1" stroke-width="1.2"/>
+  <path d="M 274 854 C 298 854, 310 874, 334 874" fill="none" stroke="#B8C4D1" stroke-width="1.2"/>
+  <path d="M 274 886 C 298 886, 310 874, 334 874" fill="none" stroke="#B8C4D1" stroke-width="1.2"/>
+  <path d="M 398 840 C 418 840, 430 857, 448 857" fill="none" stroke="#235E8A" stroke-width="1.35"/>
+  <path d="M 398 874 C 418 874, 430 857, 448 857" fill="none" stroke="#235E8A" stroke-width="1.35"/>
+  <rect x="84" y="811" width="68" height="18" rx="4" fill="#FFFFFF" stroke="#235E8A" stroke-width="1.15"/>
+  <text x="118" y="823" text-anchor="middle" class="axis-xs" fill="#2E3B47">Drums</text>
+  <rect x="84" y="835" width="68" height="18" rx="4" fill="#FFFFFF" stroke="#564998" stroke-width="1.15"/>
+  <text x="118" y="847" text-anchor="middle" class="axis-xs" fill="#2E3B47">Bass</text>
+  <rect x="84" y="859" width="68" height="18" rx="4" fill="#FFFFFF" stroke="#B5621E" stroke-width="1.15"/>
+  <text x="118" y="871" text-anchor="middle" class="axis-xs" fill="#2E3B47">Gtrs</text>
+  <rect x="84" y="883" width="68" height="18" rx="4" fill="#FFFFFF" stroke="#BA322D" stroke-width="1.15"/>
+  <text x="118" y="895" text-anchor="middle" class="axis-xs" fill="#2E3B47">Vox</text>
+  <rect x="210" y="816.5" width="64" height="19" rx="4.5" fill="#EEF5FA" stroke="#235E8A" stroke-width="1.2"/>
+  <text x="242" y="829" text-anchor="middle" class="axis-xs" fill="#17202A">Bus D</text>
+  <rect x="210" y="844.5" width="64" height="19" rx="4.5" fill="#EEF5FA" stroke="#564998" stroke-width="1.2"/>
+  <text x="242" y="857" text-anchor="middle" class="axis-xs" fill="#17202A">Bus B</text>
+  <rect x="210" y="876.5" width="64" height="19" rx="4.5" fill="#EEF5FA" stroke="#BA322D" stroke-width="1.2"/>
+  <text x="242" y="889" text-anchor="middle" class="axis-xs" fill="#17202A">Bus V</text>
+  <rect x="334" y="830.5" width="64" height="19" rx="4.5" fill="#FFFFFF" stroke="#B5621E" stroke-width="1.2"/>
+  <text x="366" y="843" text-anchor="middle" class="axis-xs" fill="#17202A">FX Aux</text>
+  <rect x="334" y="864.5" width="64" height="19" rx="4.5" fill="#FFFFFF" stroke="#235E8A" stroke-width="1.2"/>
+  <text x="366" y="877" text-anchor="middle" class="axis-xs" fill="#17202A">SubMix</text>
+  <rect x="448" y="844" width="60" height="26" rx="6" fill="#17202A"/>
+  <text x="478" y="860.5" text-anchor="middle" class="pill-w">Master</text>
+  <rect x="56" y="916" width="476" height="118" rx="6" fill="#FDF5EC" fill-opacity="0.62" stroke="#E5BE8F" stroke-width="1.1"/>
+  <text x="66" y="932" class="micro-hdr" fill="#8C4812">Prefix &amp; Premaster LRU Cache (<tspan class="mono-xxs" fill="#8C4812">RenderCache</tspan>)</text>
+  <text x="522" y="932" text-anchor="end" class="mono-xxs" fill="#52606D">RAM LRU + disk v2/</text>
+  <rect x="66" y="954" width="118" height="44" rx="5" fill="#FFFFFF" stroke="#B5621E" stroke-width="1.1"/>
+  <text x="125" y="970" text-anchor="middle" class="micro-hdr" fill="#8C4812">Content Key</text>
+  <text x="125" y="983" text-anchor="middle" class="mono-xxs" fill="#52606D">pre: / fxp:</text>
+  <text x="125" y="993" text-anchor="middle" class="mono-xxs" fill="#52606D">premaster:</text>
+  <line x1="184" y1="976" x2="210" y2="976" stroke="#B5621E" stroke-width="1.5" marker-end="url(#arr-amb-sm)"/>
+  <polygon points="244,956 278,976 244,996 210,976" fill="#FFFFFF" stroke="#B5621E" stroke-width="1.35"/>
+  <text x="244" y="979" text-anchor="middle" class="micro-hdr" fill="#8C4812">LRU Hit?</text>
+  <path d="M 278 976 L 288 976 L 288 957 L 298 957" fill="none" stroke="#226F5B" stroke-width="1.6" marker-end="url(#arr-em-sm)"/>
+  <rect x="300" y="942" width="218" height="30" rx="5" fill="#EDF6F3" stroke="#226F5B" stroke-width="1.1"/>
+  <text x="310" y="955" class="micro-hdr" fill="#165041">HIT &#x2192; Fast-Path Buffer Fetch</text>
+  <text x="310" y="966.5" class="axis-xs" fill="#52606D">Skips unchanged upstream stems &amp; FX</text>
+  <path d="M 278 976 L 288 976 L 288 995 L 298 995" fill="none" stroke="#B5621E" stroke-width="1.6" marker-end="url(#arr-amb-sm)"/>
+  <rect x="300" y="980" width="218" height="30" rx="5" fill="#FFFFFF" stroke="#B5621E" stroke-width="1.05"/>
+  <text x="310" y="993" class="micro-hdr" fill="#8C4812">MISS &#x2192; Eval volatile=(T<tspan dy="1.5" font-size="6.8">i</tspan><tspan dy="-1.5">,) &amp; Store</tspan></text>
+  <text x="310" y="1004.5" class="axis-xs" fill="#52606D">Cost-aware RAM LRU (cache_mb)</text>
+  <text x="294.0" y="1027" text-anchor="middle" class="axis-xs" fill="#52606D">In-RAM Graph.clone() sweeps share pinned stems and prefix caches</text>
+  <line x1="544" y1="899" x2="569" y2="899" stroke="#17202A" stroke-width="2.1" marker-end="url(#arr-ink)"/>
+  <rect x="572" y="752" width="688" height="294" rx="9" fill="#FFFFFF" stroke="#A9CAE3" stroke-width="1.25" filter="url(#card-shadow)"/>
+  <text x="586" y="771" class="sub-hdr" fill="#184568">Native Audio DSP &amp; In-Process Plugin Nodes</text>
+  <text x="1246" y="771" text-anchor="end" class="mono-xs" fill="#52606D">dsp_nodes.py / ysfx.py</text>
+  <line x1="584" y1="780" x2="1248" y2="780" stroke="#D6DDE5" stroke-width="0.85"/>
+  <rect x="584" y="788" width="326" height="120" rx="6" fill="#F8FAFC" stroke="#D6DDE5" stroke-width="0.95"/>
+  <text x="594" y="803" class="micro-hdr" fill="#184568">ReaEQ SOS Cascade</text>
+  <text x="900" y="803" text-anchor="end" class="mono-xxs" fill="#52606D">scipy.signal.sosfilt</text>
+  <rect x="596" y="811" width="302" height="78" rx="4" fill="#FFFFFF" stroke="#D6DDE5" stroke-width="0.8"/>
+  <line x1="662.44" y1="814" x2="662.44" y2="886" stroke="#D6DDE5" stroke-width="0.7" stroke-dasharray="2 2"/>
+  <line x1="747" y1="814" x2="747" y2="886" stroke="#D6DDE5" stroke-width="0.7" stroke-dasharray="2 2"/>
+  <line x1="831.56" y1="814" x2="831.56" y2="886" stroke="#D6DDE5" stroke-width="0.7" stroke-dasharray="2 2"/>
+  <line x1="600" y1="853.12" x2="894" y2="853.12" stroke="#B8C4D1" stroke-width="0.9"/>
+  <path d="M 601 874.12 C 602.04 873.14, 605.14 869.94, 607.21 868.26 C 609.28 866.58, 611.35 865.24, 613.43 864.03 C 615.5 862.82, 617.57 861.86, 619.64 860.99 C 621.71 860.11, 623.78 859.42, 625.85 858.79 C 627.92 858.17, 629.99 857.67, 632.06 857.22 C 634.13 856.78, 636.21 856.42, 638.28 856.12 C 640.35 855.82, 642.42 855.58, 644.49 855.4 C 646.56 855.22, 648.63 855.09, 650.7 855.05 C 652.77 855.01, 654.84 855.02, 656.91 855.14 C 658.99 855.27, 661.06 855.47, 663.13 855.81 C 665.2 856.15, 667.27 856.61, 669.34 857.19 C 671.41 857.78, 673.48 858.52, 675.55 859.31 C 677.62 860.1, 679.7 861.06, 681.77 861.94 C 683.84 862.82, 685.91 863.81, 687.98 864.58 C 690.05 865.34, 692.12 866.1, 694.19 866.54 C 696.26 866.98, 698.33 867.24, 700.4 867.22 C 702.48 867.19, 704.55 866.87, 706.62 866.38 C 708.69 865.89, 710.76 865.08, 712.83 864.26 C 714.9 863.43, 716.97 862.38, 719.04 861.42 C 721.11 860.47, 723.18 859.42, 725.26 858.51 C 727.33 857.6, 729.4 856.72, 731.47 855.94 C 733.54 855.15, 735.61 854.47, 737.68 853.81 C 739.75 853.14, 741.82 852.57, 743.89 851.96 C 745.96 851.35, 748.04 850.79, 750.11 850.16 C 752.18 849.53, 754.25 848.88, 756.32 848.19 C 758.39 847.5, 760.46 846.75, 762.53 846.01 C 764.6 845.27, 766.67 844.47, 768.74 843.75 C 770.82 843.03, 772.89 842.29, 774.96 841.68 C 777.03 841.08, 779.1 840.52, 781.17 840.13 C 783.24 839.75, 785.31 839.48, 787.38 839.37 C 789.45 839.25, 791.52 839.31, 793.6 839.47 C 795.67 839.64, 797.74 839.97, 799.81 840.35 C 801.88 840.72, 803.95 841.23, 806.02 841.71 C 808.09 842.18, 810.16 842.73, 812.23 843.19 C 814.3 843.64, 816.38 844.1, 818.45 844.45 C 820.52 844.8, 822.59 845.08, 824.66 845.27 C 826.73 845.46, 828.8 845.56, 830.87 845.59 C 832.94 845.62, 835.01 845.55, 837.09 845.45 C 839.16 845.35, 841.23 845.18, 843.3 845 C 845.37 844.82, 847.44 844.59, 849.51 844.38 C 851.58 844.17, 853.65 843.94, 855.72 843.74 C 857.79 843.53, 859.87 843.32, 861.94 843.14 C 864.01 842.96, 866.08 842.79, 868.15 842.64 C 870.22 842.49, 872.29 842.35, 874.36 842.23 C 876.43 842.12, 878.5 842.02, 880.57 841.93 C 882.65 841.84, 884.72 841.77, 886.79 841.7 C 888.86 841.63, 891.96 841.56, 893 841.53 L 893 853.12 L 601 853.12 Z" fill="#D5E7F5" opacity="0.62"/>
+  <path d="M 601 874.12 C 602.04 873.14, 605.14 869.94, 607.21 868.26 C 609.28 866.58, 611.35 865.24, 613.43 864.03 C 615.5 862.82, 617.57 861.86, 619.64 860.99 C 621.71 860.11, 623.78 859.42, 625.85 858.79 C 627.92 858.17, 629.99 857.67, 632.06 857.22 C 634.13 856.78, 636.21 856.42, 638.28 856.12 C 640.35 855.82, 642.42 855.58, 644.49 855.4 C 646.56 855.22, 648.63 855.09, 650.7 855.05 C 652.77 855.01, 654.84 855.02, 656.91 855.14 C 658.99 855.27, 661.06 855.47, 663.13 855.81 C 665.2 856.15, 667.27 856.61, 669.34 857.19 C 671.41 857.78, 673.48 858.52, 675.55 859.31 C 677.62 860.1, 679.7 861.06, 681.77 861.94 C 683.84 862.82, 685.91 863.81, 687.98 864.58 C 690.05 865.34, 692.12 866.1, 694.19 866.54 C 696.26 866.98, 698.33 867.24, 700.4 867.22 C 702.48 867.19, 704.55 866.87, 706.62 866.38 C 708.69 865.89, 710.76 865.08, 712.83 864.26 C 714.9 863.43, 716.97 862.38, 719.04 861.42 C 721.11 860.47, 723.18 859.42, 725.26 858.51 C 727.33 857.6, 729.4 856.72, 731.47 855.94 C 733.54 855.15, 735.61 854.47, 737.68 853.81 C 739.75 853.14, 741.82 852.57, 743.89 851.96 C 745.96 851.35, 748.04 850.79, 750.11 850.16 C 752.18 849.53, 754.25 848.88, 756.32 848.19 C 758.39 847.5, 760.46 846.75, 762.53 846.01 C 764.6 845.27, 766.67 844.47, 768.74 843.75 C 770.82 843.03, 772.89 842.29, 774.96 841.68 C 777.03 841.08, 779.1 840.52, 781.17 840.13 C 783.24 839.75, 785.31 839.48, 787.38 839.37 C 789.45 839.25, 791.52 839.31, 793.6 839.47 C 795.67 839.64, 797.74 839.97, 799.81 840.35 C 801.88 840.72, 803.95 841.23, 806.02 841.71 C 808.09 842.18, 810.16 842.73, 812.23 843.19 C 814.3 843.64, 816.38 844.1, 818.45 844.45 C 820.52 844.8, 822.59 845.08, 824.66 845.27 C 826.73 845.46, 828.8 845.56, 830.87 845.59 C 832.94 845.62, 835.01 845.55, 837.09 845.45 C 839.16 845.35, 841.23 845.18, 843.3 845 C 845.37 844.82, 847.44 844.59, 849.51 844.38 C 851.58 844.17, 853.65 843.94, 855.72 843.74 C 857.79 843.53, 859.87 843.32, 861.94 843.14 C 864.01 842.96, 866.08 842.79, 868.15 842.64 C 870.22 842.49, 872.29 842.35, 874.36 842.23 C 876.43 842.12, 878.5 842.02, 880.57 841.93 C 882.65 841.84, 884.72 841.77, 886.79 841.7 C 888.86 841.63, 891.96 841.56, 893 841.53" fill="none" stroke="#235E8A" stroke-width="2.0"/>
+  <circle cx="632.06" cy="857.22" r="3.1" fill="#FFFFFF" stroke="#184568" stroke-width="1.45"/>
+  <circle cx="700.4" cy="867.22" r="3.1" fill="#FFFFFF" stroke="#184568" stroke-width="1.45"/>
+  <circle cx="787.38" cy="839.37" r="3.1" fill="#FFFFFF" stroke="#184568" stroke-width="1.45"/>
+  <circle cx="855.72" cy="843.74" r="3.1" fill="#FFFFFF" stroke="#184568" stroke-width="1.45"/>
+  <text x="600" y="903" class="axis-xs">20 Hz</text>
+  <text x="747.0" y="903" text-anchor="middle" class="axis-xs">1 kHz (RBJ biquads + envelopes)</text>
+  <text x="894" y="903" text-anchor="end" class="axis-xs">20 kHz</text>
+  <rect x="922" y="788" width="326" height="120" rx="6" fill="#F8FAFC" stroke="#D6DDE5" stroke-width="0.95"/>
+  <text x="932" y="803" class="micro-hdr" fill="#92221E">ReaComp Dynamics</text>
+  <text x="1238" y="803" text-anchor="end" class="mono-xxs" fill="#8C4812">opt. numba JIT / NumPy</text>
+  <rect x="934" y="811" width="302" height="78" rx="4" fill="#FFFFFF" stroke="#D6DDE5" stroke-width="0.8"/>
+  <line x1="942" y1="882" x2="1028" y2="818" stroke="#B8C4D1" stroke-width="1" stroke-dasharray="3 2"/>
+  <path d="M 942 882 C 942.62 881.54, 944.49 880.14, 945.74 879.22 C 946.99 878.29, 948.23 877.36, 949.48 876.43 C 950.72 875.51, 951.97 874.58, 953.22 873.65 C 954.46 872.72, 955.71 871.8, 956.96 870.87 C 958.2 869.94, 959.45 869.01, 960.7 868.09 C 961.94 867.16, 963.19 866.23, 964.43 865.3 C 965.68 864.38, 966.93 863.45, 968.17 862.52 C 969.42 861.59, 970.67 860.67, 971.91 859.74 C 973.16 858.81, 974.41 857.88, 975.65 856.96 C 976.9 856.03, 978.14 855.18, 979.39 854.17 C 980.64 853.17, 981.88 851.49, 983.13 850.92 C 984.38 850.35, 985.62 850.82, 986.87 850.77 C 988.12 850.72, 989.36 850.72, 990.61 850.63 C 991.86 850.53, 993.1 850.38, 994.35 850.2 C 995.59 850.02, 996.84 849.78, 998.09 849.54 C 999.33 849.31, 1000.58 849.05, 1001.83 848.79 C 1003.07 848.54, 1004.32 848.28, 1005.57 848.02 C 1006.81 847.76, 1008.06 847.5, 1009.3 847.24 C 1010.55 846.98, 1011.8 846.72, 1013.04 846.46 C 1014.29 846.2, 1015.54 845.94, 1016.78 845.68 C 1018.03 845.42, 1019.28 845.16, 1020.52 844.9 C 1021.77 844.64, 1023.01 844.38, 1024.26 844.12 C 1025.51 843.86, 1027.38 843.47, 1028 843.34" fill="none" stroke="#235E8A" stroke-width="1.9"/>
+  <circle cx="979.39" cy="854.17" r="2.8" fill="#FFFFFF" stroke="#BA322D" stroke-width="1.4"/>
+  <text x="985.0" y="879" text-anchor="middle" class="axis-xxs" fill="#768390">ratio / knee</text>
+  <line x1="1038" y1="817" x2="1038" y2="883" stroke="#D6DDE5" stroke-width="0.85"/>
+  <line x1="1046" y1="833" x2="1228" y2="833" stroke="#B8C4D1" stroke-width="0.9" stroke-dasharray="2.5 2"/>
+  <path d="M 1046 833 C 1046.71 833, 1048.82 833, 1050.23 833 C 1051.64 833, 1053.05 833, 1054.47 833 C 1055.88 833, 1057.29 833, 1058.7 833 C 1060.11 833, 1061.52 833, 1062.93 833 C 1064.34 833, 1065.75 828.75, 1067.16 833 C 1068.57 837.25, 1069.98 853.31, 1071.4 858.51 C 1072.81 863.71, 1074.22 863.55, 1075.63 864.21 C 1077.04 864.87, 1078.45 863.31, 1079.86 862.47 C 1081.27 861.62, 1082.68 860.26, 1084.09 859.15 C 1085.5 858.04, 1086.91 856.86, 1088.33 855.79 C 1089.74 854.73, 1091.15 853.71, 1092.56 852.76 C 1093.97 851.81, 1095.38 850.93, 1096.79 850.1 C 1098.2 849.27, 1099.61 848.51, 1101.02 847.79 C 1102.43 847.07, 1103.84 846.41, 1105.26 845.79 C 1106.67 845.17, 1108.08 844.6, 1109.49 844.06 C 1110.9 843.52, 1112.31 843.03, 1113.72 842.56 C 1115.13 842.1, 1116.54 841.67, 1117.95 841.27 C 1119.36 840.87, 1120.78 840.5, 1122.19 840.15 C 1123.6 839.8, 1125.01 839.48, 1126.42 839.18 C 1127.83 838.88, 1129.24 838.61, 1130.65 838.35 C 1132.06 838.09, 1133.47 837.85, 1134.88 837.62 C 1136.29 837.4, 1137.71 834.73, 1139.12 837 C 1140.53 839.27, 1141.94 847.62, 1143.35 851.25 C 1144.76 854.89, 1146.17 857.66, 1147.58 858.83 C 1148.99 859.99, 1150.4 858.74, 1151.81 858.22 C 1153.22 857.71, 1154.64 856.6, 1156.05 855.74 C 1157.46 854.87, 1158.87 853.9, 1160.28 853.03 C 1161.69 852.16, 1163.1 851.31, 1164.51 850.52 C 1165.92 849.73, 1167.33 848.99, 1168.74 848.3 C 1170.16 847.6, 1171.57 846.96, 1172.98 846.35 C 1174.39 845.74, 1175.8 845.17, 1177.21 844.64 C 1178.62 844.11, 1180.03 843.62, 1181.44 843.15 C 1182.85 842.69, 1184.26 842.26, 1185.67 841.85 C 1187.09 841.45, 1188.5 841.08, 1189.91 840.72 C 1191.32 840.37, 1192.73 840.04, 1194.14 839.74 C 1195.55 839.43, 1196.96 839.14, 1198.37 838.87 C 1199.78 838.61, 1201.19 838.36, 1202.6 838.12 C 1204.02 837.89, 1205.43 837.67, 1206.84 837.47 C 1208.25 837.26, 1209.66 837.08, 1211.07 836.9 C 1212.48 836.72, 1213.89 836.55, 1215.3 836.4 C 1216.71 836.24, 1218.12 836.1, 1219.53 835.96 C 1220.95 835.83, 1222.36 835.7, 1223.77 835.59 C 1225.18 835.47, 1227.29 835.31, 1228 835.25 L 1228 833 L 1046 833 Z" fill="#F5D7D5" opacity="0.8"/>
+  <path d="M 1046 833 C 1046.71 833, 1048.82 833, 1050.23 833 C 1051.64 833, 1053.05 833, 1054.47 833 C 1055.88 833, 1057.29 833, 1058.7 833 C 1060.11 833, 1061.52 833, 1062.93 833 C 1064.34 833, 1065.75 828.75, 1067.16 833 C 1068.57 837.25, 1069.98 853.31, 1071.4 858.51 C 1072.81 863.71, 1074.22 863.55, 1075.63 864.21 C 1077.04 864.87, 1078.45 863.31, 1079.86 862.47 C 1081.27 861.62, 1082.68 860.26, 1084.09 859.15 C 1085.5 858.04, 1086.91 856.86, 1088.33 855.79 C 1089.74 854.73, 1091.15 853.71, 1092.56 852.76 C 1093.97 851.81, 1095.38 850.93, 1096.79 850.1 C 1098.2 849.27, 1099.61 848.51, 1101.02 847.79 C 1102.43 847.07, 1103.84 846.41, 1105.26 845.79 C 1106.67 845.17, 1108.08 844.6, 1109.49 844.06 C 1110.9 843.52, 1112.31 843.03, 1113.72 842.56 C 1115.13 842.1, 1116.54 841.67, 1117.95 841.27 C 1119.36 840.87, 1120.78 840.5, 1122.19 840.15 C 1123.6 839.8, 1125.01 839.48, 1126.42 839.18 C 1127.83 838.88, 1129.24 838.61, 1130.65 838.35 C 1132.06 838.09, 1133.47 837.85, 1134.88 837.62 C 1136.29 837.4, 1137.71 834.73, 1139.12 837 C 1140.53 839.27, 1141.94 847.62, 1143.35 851.25 C 1144.76 854.89, 1146.17 857.66, 1147.58 858.83 C 1148.99 859.99, 1150.4 858.74, 1151.81 858.22 C 1153.22 857.71, 1154.64 856.6, 1156.05 855.74 C 1157.46 854.87, 1158.87 853.9, 1160.28 853.03 C 1161.69 852.16, 1163.1 851.31, 1164.51 850.52 C 1165.92 849.73, 1167.33 848.99, 1168.74 848.3 C 1170.16 847.6, 1171.57 846.96, 1172.98 846.35 C 1174.39 845.74, 1175.8 845.17, 1177.21 844.64 C 1178.62 844.11, 1180.03 843.62, 1181.44 843.15 C 1182.85 842.69, 1184.26 842.26, 1185.67 841.85 C 1187.09 841.45, 1188.5 841.08, 1189.91 840.72 C 1191.32 840.37, 1192.73 840.04, 1194.14 839.74 C 1195.55 839.43, 1196.96 839.14, 1198.37 838.87 C 1199.78 838.61, 1201.19 838.36, 1202.6 838.12 C 1204.02 837.89, 1205.43 837.67, 1206.84 837.47 C 1208.25 837.26, 1209.66 837.08, 1211.07 836.9 C 1212.48 836.72, 1213.89 836.55, 1215.3 836.4 C 1216.71 836.24, 1218.12 836.1, 1219.53 835.96 C 1220.95 835.83, 1222.36 835.7, 1223.77 835.59 C 1225.18 835.47, 1227.29 835.31, 1228 835.25" fill="none" stroke="#BA322D" stroke-width="1.85"/>
+  <text x="1228" y="825" text-anchor="end" class="axis-xs" fill="#92221E">0 dB GR (att / rel)</text>
+  <text x="1085.0" y="903" text-anchor="middle" class="axis-xs" fill="#52606D">RMS detector, Aux L+R sidechain, auto-makeup</text>
+  <rect x="584" y="920" width="326" height="120" rx="6" fill="#F8FAFC" stroke="#D6DDE5" stroke-width="0.95"/>
+  <text x="594" y="935" class="micro-hdr" fill="#165041">REAPER Automation Envelopes</text>
+  <text x="900" y="935" text-anchor="end" class="mono-xxs" fill="#184568">VOLENV2 / PARMENV</text>
+  <rect x="596" y="943" width="302" height="78" rx="4" fill="#FFFFFF" stroke="#D6DDE5" stroke-width="0.8"/>
+  <rect x="597" y="944" width="54" height="76" rx="3" fill="#F1F5F9"/>
+  <line x1="650" y1="945" x2="650" y2="1019" stroke="#B8C4D1" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="623.0" y="955" text-anchor="middle" class="axis-xxs" fill="#768390">preroll</text>
+  <path d="M 610 997 C 616.67 996.33, 633.33 996, 650 993 C 666.67 990, 689.33 984, 710 979 C 730.67 974, 753.67 963.33, 774 963 C 794.33 962.67, 813.67 972.33, 832 977 C 850.33 981.67, 875.33 988.67, 884 991" fill="none" stroke="#226F5B" stroke-width="2.1"/>
+  <path d="M 610 1005 C 616.67 1004.67, 633.33 1004.67, 650 1003 C 666.67 1001.33, 689.33 998, 710 995 C 730.67 992, 753.67 984.33, 774 985 C 794.33 985.67, 813.67 995.67, 832 999 C 850.33 1002.33, 875.33 1004, 884 1005" fill="none" stroke="#235E8A" stroke-width="1.65" stroke-dasharray="4.5 2.5"/>
+  <circle cx="650" cy="993" r="3.1" fill="#FFFFFF" stroke="#165041" stroke-width="1.45"/>
+  <circle cx="710" cy="979" r="3.1" fill="#FFFFFF" stroke="#165041" stroke-width="1.45"/>
+  <circle cx="774" cy="963" r="3.1" fill="#FFFFFF" stroke="#165041" stroke-width="1.45"/>
+  <circle cx="832" cy="977" r="3.1" fill="#FFFFFF" stroke="#165041" stroke-width="1.45"/>
+  <circle cx="884" cy="991" r="3.1" fill="#FFFFFF" stroke="#165041" stroke-width="1.45"/>
+  <circle cx="650" cy="1003" r="2.5" fill="#FFFFFF" stroke="#235E8A" stroke-width="1.25"/>
+  <circle cx="710" cy="995" r="2.5" fill="#FFFFFF" stroke="#235E8A" stroke-width="1.25"/>
+  <circle cx="774" cy="985" r="2.5" fill="#FFFFFF" stroke="#235E8A" stroke-width="1.25"/>
+  <circle cx="832" cy="999" r="2.5" fill="#FFFFFF" stroke="#235E8A" stroke-width="1.25"/>
+  <circle cx="884" cy="1005" r="2.5" fill="#FFFFFF" stroke="#235E8A" stroke-width="1.25"/>
+  <line x1="658" y1="953" x2="670" y2="953" stroke="#226F5B" stroke-width="2.0"/>
+  <text x="674" y="955.5" class="axis-xxs" fill="#165041">VOLENV2</text>
+  <line x1="720" y1="953" x2="732" y2="953" stroke="#235E8A" stroke-width="1.7" stroke-dasharray="3.5 2"/>
+  <text x="736" y="955.5" class="axis-xxs" fill="#184568">PARMENV</text>
+  <text x="747.0" y="1035" text-anchor="middle" class="axis-xs" fill="#52606D">Sample-accurate block interpolation for volume, bypass, and sends</text>
+  <rect x="922" y="920" width="326" height="120" rx="6" fill="#FDF5EC" fill-opacity="0.62" stroke="#E5BE8F" stroke-width="1.1"/>
+  <text x="932" y="935" class="micro-hdr" fill="#8C4812">C++ <tspan class="mono-xxs" fill="#8C4812">ysfx_bridge</tspan> JSFX Host</text>
+  <text x="1238" y="935" text-anchor="end" class="axis-xxs" fill="#52606D">Apache-2.0 jpcima/ysfx</text>
+  <rect x="932" y="948" width="78" height="58" rx="5" fill="#FFFFFF" stroke="#235E8A" stroke-width="1.15"/>
+  <text x="971" y="967" text-anchor="middle" class="micro-hdr" fill="#184568">NumPy</text>
+  <text x="971" y="980" text-anchor="middle" class="mono-xxs" fill="#52606D">float32 [2,N]</text>
+  <text x="971" y="994" text-anchor="middle" class="axis-xxs" fill="#184568">slider vals</text>
+  <line x1="1012" y1="980" x2="1048" y2="980" stroke="#B5621E" stroke-width="1.6" marker-start="url(#arr-amb-sm)" marker-end="url(#arr-amb-sm)"/>
+  <text x="1030" y="970" text-anchor="middle" class="mono-xxs" fill="#8C4812">ctypes</text>
+  <rect x="1050" y="948" width="112" height="58" rx="5" fill="#17202A"/>
+  <text x="1106" y="966" text-anchor="middle" class="pill-w">libysfx_bridge</text>
+  <text x="1106" y="980" text-anchor="middle" class="mono-xxs" fill="#E5BE8F">.dylib / .so / .dll</text>
+  <text x="1106" y="994" text-anchor="middle" class="axis-xxs" fill="#9ACBB9">in-process C++ EEL2</text>
+  <line x1="1162" y1="978" x2="1180" y2="978" stroke="#226F5B" stroke-width="1.5" marker-end="url(#arr-em-sm)"/>
+  <rect x="1182" y="954" width="56" height="46" rx="5" fill="#EDF6F3" stroke="#226F5B" stroke-width="1.1"/>
+  <text x="1210" y="973" text-anchor="middle" class="mono-xxs" fill="#165041">.jsfx</text>
+  <text x="1210" y="987" text-anchor="middle" class="axis-xxs" fill="#52606D">plugins</text>
+  <text x="1085.0" y="1035" text-anchor="middle" class="axis-xs" fill="#52606D">Compiles and executes EEL2 JSFX in-process without REAPER GUI</text>
+  <line x1="1260" y1="899" x2="1287" y2="899" stroke="#17202A" stroke-width="2.1" marker-end="url(#arr-ink)"/>
+  <rect x="1290" y="752" width="448" height="294" rx="10" fill="#EDF6F3" fill-opacity="0.54" stroke="#226F5B" stroke-width="1.4" filter="url(#card-shadow)"/>
+  <rect x="1290" y="752" width="448" height="38" rx="10" fill="#17202A"/>
+  <rect x="1290" y="776" width="448" height="14" fill="#17202A"/>
+  <text x="1304" y="769.5" class="stage-hdr" fill="#FFFFFF">MASTERSESSION &amp; OUTPUTS</text>
+  <text x="1304" y="783" class="mono-xxs" fill="#9ACBB9">master_session.py (pinned float32 premaster)</text>
+  <rect x="1302" y="798" width="424" height="78" rx="7" fill="#FFFFFF" stroke="#A9CAE3" stroke-width="1.15"/>
+  <text x="1312" y="814" class="micro-hdr" fill="#184568">MasterSession (Track-0-Only Sweeps)</text>
+  <text x="1716" y="814" text-anchor="end" class="axis-xxs" fill="#165041">skips upstream DAG</text>
+  <rect x="1312" y="827" width="118" height="38" rx="4" fill="#EEF5FA" stroke="#235E8A" stroke-width="1"/>
+  <rect x="1316" y="823" width="118" height="38" rx="4" fill="#FFFFFF" stroke="#235E8A" stroke-width="1.1"/>
+  <text x="1375" y="840" text-anchor="middle" class="micro-hdr" fill="#184568">Pinned Premaster</text>
+  <text x="1375" y="852" text-anchor="middle" class="mono-xxs" fill="#52606D">float32 RAM buf</text>
+  <line x1="1435" y1="842" x2="1460" y2="842" stroke="#235E8A" stroke-width="1.6" marker-end="url(#arr-blue-sm)"/>
+  <rect x="1463" y="824" width="112" height="36" rx="5" fill="#FDF5EC" stroke="#B5621E" stroke-width="1.05"/>
+  <text x="1519" y="839" text-anchor="middle" class="mono-xxs" fill="#8C4812">fxp: prefix memo</text>
+  <text x="1519" y="851" text-anchor="middle" class="axis-xxs" fill="#52606D">master chain split</text>
+  <line x1="1575" y1="842" x2="1598" y2="842" stroke="#226F5B" stroke-width="1.6" marker-end="url(#arr-em-sm)"/>
+  <rect x="1601" y="824" width="114" height="36" rx="5" fill="#EDF6F3" stroke="#226F5B" stroke-width="1.15"/>
+  <text x="1658" y="839" text-anchor="middle" class="micro-hdr" fill="#165041">Track 0 Master</text>
+  <text x="1658" y="851" text-anchor="middle" class="axis-xxs" fill="#52606D">parallel sections</text>
+  <line x1="1404" y1="876" x2="1404" y2="892" stroke="#226F5B" stroke-width="1.7" marker-end="url(#arr-em-sm)"/>
+  <line x1="1624" y1="876" x2="1624" y2="892" stroke="#235E8A" stroke-width="1.7" marker-end="url(#arr-blue-sm)"/>
+  <rect x="1302" y="894" width="206" height="142" rx="7" fill="#FFFFFF" stroke="#226F5B" stroke-width="1.25"/>
+  <rect x="1302" y="894" width="206" height="21" rx="7" fill="#EDF6F3"/>
+  <rect x="1302" y="907" width="206" height="8" fill="#EDF6F3"/>
+  <line x1="1302" y1="915" x2="1508" y2="915" stroke="#9ACBB9" stroke-width="0.8"/>
+  <text x="1405.0" y="908" text-anchor="middle" class="mono-xs" fill="#165041">Mastered Stereo WAV</text>
+  <text x="1312" y="946" class="axis-xs" fill="#52606D">L</text>
+  <line x1="1323" y1="930" x2="1498" y2="930" stroke="#E2A9A5" stroke-width="0.9" stroke-dasharray="3 2"/>
+  <line x1="1323" y1="956" x2="1498" y2="956" stroke="#E2A9A5" stroke-width="0.9" stroke-dasharray="3 2"/>
+  <path d="M 1325 935.83 L 1328.72 933.53 L 1332.43 932.67 L 1336.15 933.47 L 1339.87 934.89 L 1343.59 935.67 L 1347.3 935.51 L 1351.02 935.14 L 1354.74 935.33 L 1358.46 936.03 L 1362.17 936.44 L 1365.89 936.01 L 1369.61 935.21 L 1373.33 935.14 L 1377.04 936.43 L 1380.76 938.39 L 1384.48 939.51 L 1388.2 938.79 L 1391.91 936.63 L 1395.63 934.52 L 1399.35 933.68 L 1403.07 934.1 L 1406.78 934.77 L 1410.5 934.89 L 1414.22 934.59 L 1417.93 934.65 L 1421.65 935.44 L 1425.37 936.39 L 1429.09 936.52 L 1432.8 935.54 L 1436.52 934.37 L 1440.24 934.35 L 1443.96 935.93 L 1447.67 938.16 L 1451.39 939.46 L 1455.11 938.96 L 1458.83 937.26 L 1462.54 935.67 L 1466.26 935.04 L 1469.98 935.07 L 1473.7 934.93 L 1477.41 934.32 L 1481.13 933.84 L 1484.85 934.26 L 1488.57 935.56 L 1492.28 936.68 L 1496 936.56 L 1496 949.44 L 1492.28 949.32 L 1488.57 950.44 L 1484.85 951.74 L 1481.13 952.16 L 1477.41 951.68 L 1473.7 951.07 L 1469.98 950.93 L 1466.26 950.96 L 1462.54 950.33 L 1458.83 948.74 L 1455.11 947.04 L 1451.39 946.54 L 1447.67 947.84 L 1443.96 950.07 L 1440.24 951.65 L 1436.52 951.63 L 1432.8 950.46 L 1429.09 949.48 L 1425.37 949.61 L 1421.65 950.56 L 1417.93 951.35 L 1414.22 951.41 L 1410.5 951.11 L 1406.78 951.23 L 1403.07 951.9 L 1399.35 952.32 L 1395.63 951.48 L 1391.91 949.37 L 1388.2 947.21 L 1384.48 946.49 L 1380.76 947.61 L 1377.04 949.57 L 1373.33 950.86 L 1369.61 950.79 L 1365.89 949.99 L 1362.17 949.56 L 1358.46 949.97 L 1354.74 950.67 L 1351.02 950.86 L 1347.3 950.49 L 1343.59 950.33 L 1339.87 951.11 L 1336.15 952.53 L 1332.43 953.33 L 1328.72 952.47 L 1325 950.17 Z" fill="#226F5B" fill-opacity="0.76" stroke="#165041" stroke-width="0.45"/>
+  <text x="1312" y="986" class="axis-xs" fill="#52606D">R</text>
+  <line x1="1323" y1="970" x2="1498" y2="970" stroke="#E2A9A5" stroke-width="0.9" stroke-dasharray="3 2"/>
+  <line x1="1323" y1="996" x2="1498" y2="996" stroke="#E2A9A5" stroke-width="0.9" stroke-dasharray="3 2"/>
+  <path d="M 1325 973.48 L 1328.72 972.1 L 1332.43 972.49 L 1336.15 974.44 L 1339.87 976.54 L 1343.59 977.38 L 1347.3 976.78 L 1351.02 975.75 L 1354.74 975.43 L 1358.46 976.02 L 1362.17 976.76 L 1365.89 976.87 L 1369.61 976.5 L 1373.33 976.43 L 1377.04 977.14 L 1380.76 978.06 L 1384.48 978 L 1388.2 976.38 L 1391.91 973.95 L 1395.63 972.3 L 1399.35 972.48 L 1403.07 974.11 L 1406.78 975.78 L 1410.5 976.37 L 1414.22 975.97 L 1417.93 975.52 L 1421.65 975.75 L 1425.37 976.4 L 1429.09 976.67 L 1432.8 976.21 L 1436.52 975.65 L 1440.24 975.96 L 1443.96 977.35 L 1447.67 978.8 L 1451.39 978.91 L 1455.11 977.23 L 1458.83 974.74 L 1462.54 973.05 L 1466.26 973.01 L 1469.98 974.11 L 1473.7 975.1 L 1477.41 975.3 L 1481.13 975.08 L 1484.85 975.25 L 1488.57 976.03 L 1492.28 976.72 L 1496 976.53 L 1496 989.47 L 1492.28 989.28 L 1488.57 989.97 L 1484.85 990.75 L 1481.13 990.92 L 1477.41 990.7 L 1473.7 990.9 L 1469.98 991.89 L 1466.26 992.99 L 1462.54 992.95 L 1458.83 991.26 L 1455.11 988.77 L 1451.39 987.09 L 1447.67 987.2 L 1443.96 988.65 L 1440.24 990.04 L 1436.52 990.35 L 1432.8 989.79 L 1429.09 989.33 L 1425.37 989.6 L 1421.65 990.25 L 1417.93 990.48 L 1414.22 990.03 L 1410.5 989.63 L 1406.78 990.22 L 1403.07 991.89 L 1399.35 993.52 L 1395.63 993.7 L 1391.91 992.05 L 1388.2 989.62 L 1384.48 988 L 1380.76 987.94 L 1377.04 988.86 L 1373.33 989.57 L 1369.61 989.5 L 1365.89 989.13 L 1362.17 989.24 L 1358.46 989.98 L 1354.74 990.57 L 1351.02 990.25 L 1347.3 989.22 L 1343.59 988.62 L 1339.87 989.46 L 1336.15 991.56 L 1332.43 993.51 L 1328.72 993.9 L 1325 992.52 Z" fill="#226F5B" fill-opacity="0.76" stroke="#165041" stroke-width="0.45"/>
+  <text x="1405.0" y="1024" text-anchor="middle" class="micro-lbl" fill="#165041">float32 / 24-bit WAV output</text>
+  <rect x="1520" y="894" width="206" height="142" rx="7" fill="#FFFFFF" stroke="#235E8A" stroke-width="1.25"/>
+  <rect x="1520" y="894" width="206" height="21" rx="7" fill="#EEF5FA"/>
+  <rect x="1520" y="907" width="206" height="8" fill="#EEF5FA"/>
+  <line x1="1520" y1="915" x2="1726" y2="915" stroke="#A9CAE3" stroke-width="0.8"/>
+  <text x="1623.0" y="908" text-anchor="middle" class="mono-xs" fill="#184568">Multi-Bus Taps</text>
+  <text x="1530" y="932.5" class="axis-xs" fill="#235E8A">Drums</text>
+  <rect x="1566" y="921.0" width="150" height="17" rx="3" fill="#F8FAFC" stroke="#D6DDE5" stroke-width="0.65"/>
+  <path d="M 1569 923.62 L 1573.5 926.32 L 1578 927.46 L 1582.5 927.94 L 1587 928.15 L 1591.5 928.24 L 1596 928.27 L 1600.5 925.51 L 1605 927.12 L 1609.5 927.8 L 1614 928.09 L 1618.5 928.21 L 1623 928.26 L 1627.5 924.36 L 1632 926.63 L 1636.5 927.59 L 1641 928 L 1645.5 928.17 L 1650 928.25 L 1654.5 928.28 L 1659 925.95 L 1663.5 927.3 L 1668 927.88 L 1672.5 928.12 L 1677 928.22 L 1681.5 928.27 L 1686 924.98 L 1690.5 926.89 L 1695 927.71 L 1699.5 928.05 L 1704 928.19 L 1708.5 928.25 L 1713 923.62 L 1713 935.38 L 1708.5 930.75 L 1704 930.81 L 1699.5 930.95 L 1695 931.29 L 1690.5 932.11 L 1686 934.02 L 1681.5 930.73 L 1677 930.78 L 1672.5 930.88 L 1668 931.12 L 1663.5 931.7 L 1659 933.05 L 1654.5 930.72 L 1650 930.75 L 1645.5 930.83 L 1641 931 L 1636.5 931.41 L 1632 932.37 L 1627.5 934.64 L 1623 930.74 L 1618.5 930.79 L 1614 930.91 L 1609.5 931.2 L 1605 931.88 L 1600.5 933.49 L 1596 930.73 L 1591.5 930.76 L 1587 930.85 L 1582.5 931.06 L 1578 931.54 L 1573.5 932.68 L 1569 935.38 Z" fill="#235E8A" fill-opacity="0.68"/>
+  <text x="1530" y="954.0" class="axis-xs" fill="#564998">Bass</text>
+  <rect x="1566" y="942.5" width="150" height="17" rx="3" fill="#F8FAFC" stroke="#D6DDE5" stroke-width="0.65"/>
+  <path d="M 1569 948.3 L 1573.5 947.92 L 1578 947.06 L 1582.5 946.34 L 1587 946.27 L 1591.5 946.9 L 1596 947.79 L 1600.5 948.29 L 1605 948.04 L 1609.5 947.23 L 1614 946.43 L 1618.5 946.22 L 1623 946.75 L 1627.5 947.64 L 1632 948.25 L 1636.5 948.14 L 1641 947.39 L 1645.5 946.54 L 1650 946.2 L 1654.5 946.61 L 1659 947.48 L 1663.5 948.18 L 1668 948.22 L 1672.5 947.56 L 1677 946.67 L 1681.5 946.21 L 1686 946.49 L 1690.5 947.32 L 1695 948.1 L 1699.5 948.27 L 1704 947.71 L 1708.5 946.82 L 1713 946.24 L 1713 955.76 L 1708.5 955.18 L 1704 954.29 L 1699.5 953.73 L 1695 953.9 L 1690.5 954.68 L 1686 955.51 L 1681.5 955.79 L 1677 955.33 L 1672.5 954.44 L 1668 953.78 L 1663.5 953.82 L 1659 954.52 L 1654.5 955.39 L 1650 955.8 L 1645.5 955.46 L 1641 954.61 L 1636.5 953.86 L 1632 953.75 L 1627.5 954.36 L 1623 955.25 L 1618.5 955.78 L 1614 955.57 L 1609.5 954.77 L 1605 953.96 L 1600.5 953.71 L 1596 954.21 L 1591.5 955.1 L 1587 955.73 L 1582.5 955.66 L 1578 954.94 L 1573.5 954.08 L 1569 953.7 Z" fill="#564998" fill-opacity="0.68"/>
+  <text x="1530" y="975.5" class="axis-xs" fill="#B5621E">Gtrs</text>
+  <rect x="1566" y="964.0" width="150" height="17" rx="3" fill="#F8FAFC" stroke="#D6DDE5" stroke-width="0.65"/>
+  <path d="M 1569 969.38 L 1573.5 968.53 L 1578 967.91 L 1582.5 967.7 L 1587 967.95 L 1591.5 968.6 L 1596 969.3 L 1600.5 968.46 L 1605 967.88 L 1609.5 967.7 L 1614 967.99 L 1618.5 968.67 L 1623 969.23 L 1627.5 968.4 L 1632 967.84 L 1636.5 967.71 L 1641 968.04 L 1645.5 968.74 L 1650 969.15 L 1654.5 968.34 L 1659 967.81 L 1663.5 967.72 L 1668 968.09 L 1672.5 968.81 L 1677 969.07 L 1681.5 968.28 L 1686 967.79 L 1690.5 967.74 L 1695 968.14 L 1699.5 968.88 L 1704 969 L 1708.5 968.22 L 1713 967.76 L 1713 977.24 L 1708.5 976.78 L 1704 976 L 1699.5 976.12 L 1695 976.86 L 1690.5 977.26 L 1686 977.21 L 1681.5 976.72 L 1677 975.93 L 1672.5 976.19 L 1668 976.91 L 1663.5 977.28 L 1659 977.19 L 1654.5 976.66 L 1650 975.85 L 1645.5 976.26 L 1641 976.96 L 1636.5 977.29 L 1632 977.16 L 1627.5 976.6 L 1623 975.77 L 1618.5 976.33 L 1614 977.01 L 1609.5 977.3 L 1605 977.12 L 1600.5 976.54 L 1596 975.7 L 1591.5 976.4 L 1587 977.05 L 1582.5 977.3 L 1578 977.09 L 1573.5 976.47 L 1569 975.62 Z" fill="#B5621E" fill-opacity="0.68"/>
+  <text x="1530" y="997.0" class="axis-xs" fill="#BA322D">Vox</text>
+  <rect x="1566" y="985.5" width="150" height="17" rx="3" fill="#F8FAFC" stroke="#D6DDE5" stroke-width="0.65"/>
+  <path d="M 1569 993.4 L 1573.5 993.4 L 1578 993.4 L 1582.5 992.94 L 1587 992.52 L 1591.5 992.1 L 1596 991.69 L 1600.5 991.29 L 1605 990.91 L 1609.5 990.56 L 1614 990.25 L 1618.5 989.98 L 1623 989.74 L 1627.5 989.56 L 1632 989.43 L 1636.5 989.35 L 1641 989.32 L 1645.5 989.35 L 1650 989.43 L 1654.5 989.56 L 1659 989.74 L 1663.5 989.98 L 1668 990.25 L 1672.5 990.56 L 1677 990.91 L 1681.5 991.29 L 1686 991.69 L 1690.5 992.1 L 1695 992.52 L 1699.5 992.94 L 1704 993.4 L 1708.5 993.4 L 1713 993.4 L 1713 994.6 L 1708.5 994.6 L 1704 994.6 L 1699.5 995.06 L 1695 995.48 L 1690.5 995.9 L 1686 996.31 L 1681.5 996.71 L 1677 997.09 L 1672.5 997.44 L 1668 997.75 L 1663.5 998.02 L 1659 998.26 L 1654.5 998.44 L 1650 998.57 L 1645.5 998.65 L 1641 998.68 L 1636.5 998.65 L 1632 998.57 L 1627.5 998.44 L 1623 998.26 L 1618.5 998.02 L 1614 997.75 L 1609.5 997.44 L 1605 997.09 L 1600.5 996.71 L 1596 996.31 L 1591.5 995.9 L 1587 995.48 L 1582.5 995.06 L 1578 994.6 L 1573.5 994.6 L 1569 994.6 Z" fill="#BA322D" fill-opacity="0.68"/>
+  <text x="1623.0" y="1024" text-anchor="middle" class="micro-lbl" fill="#184568">pre- and post-fader bus taps</text>
+  <!-- ==================== INTER-BAND CONNECTORS ==================== -->
+  <line x1="440" y1="372" x2="440" y2="408" stroke="#17202A" stroke-width="2.0" marker-end="url(#arr-ink)"/>
+  <text x="452" y="395" class="micro-lbl" fill="#3E3375">Indexed tracks, sends &amp; FX</text>
+  <line x1="1078" y1="372" x2="1078" y2="408" stroke="#226F5B" stroke-width="2.0" marker-end="url(#arr-em)"/>
+  <text x="1090" y="395" class="micro-lbl" fill="#165041">Patched .rpp &#x2192; freshness check</text>
+  <line x1="398" y1="670" x2="398" y2="706" stroke="#17202A" stroke-width="2.1" marker-end="url(#arr-ink)"/>
+  <text x="410" y="693" class="micro-lbl" fill="#184568">Frozen WAV stems + live bus Graph</text>
+  <line x1="1024" y1="670" x2="1024" y2="706" stroke="#B5621E" stroke-width="2.0" marker-end="url(#arr-amb)"/>
+  <text x="1036" y="693" class="micro-lbl" fill="#8C4812">Verified SHA-256 stem digests</text>
+</svg>
